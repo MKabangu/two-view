@@ -28,7 +28,7 @@ function decorateRadiograph(ctx: CanvasRenderingContext2D, w: number, h: number,
   ctx.textAlign = "right";
   ctx.textBaseline = "bottom";
   ctx.fillText(label, w - unit * 3, h - unit * 2.5);
-  ctx.fillText("Simulated — for educational use only", w - unit * 3, h - unit * 5);
+  ctx.fillText("Simulated. For educational use only", w - unit * 3, h - unit * 5);
 }
 
 /** Stable default so an omitted prop never creates a fresh array per render */

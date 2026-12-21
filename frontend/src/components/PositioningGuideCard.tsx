@@ -74,7 +74,7 @@ export default function PositioningGuideCard({ view }: { view: ShoulderView }) {
           Positioning guide
         </span>
         <h2 data-testid="guide-view-title" className="font-heading text-lg font-bold tracking-tight text-slate-100">
-          {view.label} — {view.subtitle}
+          {view.label}: {view.subtitle}
         </h2>
       </div>
 

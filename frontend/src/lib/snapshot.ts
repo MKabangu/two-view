@@ -88,7 +88,7 @@ export async function copyPngToClipboard(make: () => Promise<Blob>, filename: st
   } catch {
     try {
       download(await blob, filename);
-      toast("Clipboard unavailable — PNG downloaded instead", { description: filename });
+      toast("Clipboard unavailable. PNG downloaded instead", { description: filename });
     } catch {
       toast.error("Could not create the image");
     }

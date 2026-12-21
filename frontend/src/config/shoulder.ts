@@ -71,8 +71,8 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     cameraPosition: [6.8, 2.5, 8],
     patientSetup: [
       "Erect or supine, back against the image receptor (IR)",
-      "Shoulders level, body in true AP — no torso rotation",
-      "Affected arm at the side in neutral rotation, palm facing the thigh — epicondyles ~45° to the IR",
+      "Shoulders level, body in true AP, no torso rotation",
+      "Affected arm at the side in neutral rotation, palm facing the thigh, epicondyles ~45° to the IR",
       "Suspend respiration during exposure",
     ],
     primaryPurpose:
@@ -89,7 +89,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     ],
     commonErrors: [
       "Patient rotation distorts glenoid overlap",
-      "Arm internally rotated — mimics a posterior dislocation",
+      "Arm internally rotated, which mimics a posterior dislocation",
     ],
     landmarks: [
       { id: "reverse-hill-sachs", name: "Trough Line", injuryOnly: "reverse-hill-sachs", description: "Reverse Hill-Sachs on AP: a vertical sclerotic line parallel to the medial head cortex." },
@@ -135,11 +135,11 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       "Epicondyles parallel to the IR",
     ],
     commonErrors: [
-      "Rotating the hand only — the humerus stays neutral",
+      "Rotating the hand only, so the humerus stays neutral",
       "Patient obliquity mimicking a Grashey projection",
     ],
     landmarks: [
-      { id: "greater-tuberosity", name: "Greater Tuberosity", description: "Profiled on the lateral margin of the humerus — the defining feature of external rotation." },
+      { id: "greater-tuberosity", name: "Greater Tuberosity", description: "Profiled on the lateral margin of the humerus, the defining feature of external rotation." },
       { id: "humeral-head", name: "Humeral Head", description: "Seen in profile medially; partially overlaps the glenoid." },
       { id: "glenoid", name: "Glenoid", description: "Oblique ellipse; joint space not fully open." },
       { id: "acromion", name: "Acromion", description: "Roofs the humeral head superiorly." },
@@ -180,12 +180,12 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       "Epicondyles perpendicular to the IR",
     ],
     commonErrors: [
-      "Forcing internal rotation in suspected fracture — use neutral instead",
+      "Forcing internal rotation in suspected fracture; use neutral instead",
       "Elbow drifting forward, adding humeral flexion",
     ],
     landmarks: [
       { id: "hill-sachs", name: "Hill-Sachs Defect", injuryOnly: "hill-sachs", description: "Internal rotation turns the posterolateral head into profile: the impaction shows as a notch / flattening on the superolateral head." },
-      { id: "lesser-tuberosity", name: "Lesser Tuberosity", description: "Profiled medially, overlapping the glenoid rim — the defining feature of internal rotation." },
+      { id: "lesser-tuberosity", name: "Lesser Tuberosity", description: "Profiled medially, overlapping the glenoid rim, the defining feature of internal rotation." },
       { id: "humeral-head", name: "Humeral Head", description: "Rounded 'light-bulb' outline with the greater tubercle superimposed." },
       { id: "greater-tuberosity", name: "Greater Tuberosity", description: "Rotated anteriorly and superimposed over the head." },
       { id: "glenoid", name: "Glenoid", description: "Oblique ellipse overlapping the head." },
@@ -204,20 +204,20 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     centralRay: {
       tiltDeg: 0,
       direction: "Perpendicular",
-      entryPoint: "Glenohumeral joint — ~2 in (5 cm) medial and inferior to the superolateral shoulder border",
+      entryPoint: "Glenohumeral joint, ~2 in (5 cm) medial and inferior to the superolateral shoulder border",
     },
     crTarget: [0, 0, 0],
     cameraPosition: [7.6, 2.3, 7.2],
     patientSetup: [
       "Erect or supine, rotate torso 35–45° toward the affected side (posterior oblique)",
-      "Scapula parallel to the IR — the glenoid is now in profile",
+      "Scapula parallel to the IR, so the glenoid is now in profile",
       "Arm slightly abducted in neutral to slight external rotation",
       "Suspend respiration during exposure",
     ],
     primaryPurpose:
       "Profiles the glenoid fossa to open the glenohumeral joint space without overlap of the humeral head.",
     indications: [
-      "Glenohumeral osteoarthritis — joint space narrowing",
+      "Glenohumeral osteoarthritis: joint space narrowing",
       "Bankart / bony glenoid rim fractures",
       "Assessment of dislocation and joint congruity",
     ],
@@ -227,14 +227,14 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       "No overlap of humeral head on the glenoid",
     ],
     commonErrors: [
-      "Under-rotation — head still overlaps glenoid",
-      "Over-rotation — glenoid rims separate into an ellipse again",
+      "Under-rotation: head still overlaps glenoid",
+      "Over-rotation: glenoid rims separate into an ellipse again",
     ],
     landmarks: [
       { id: "humeral-head", name: "Humeral Head", description: "Clear of the glenoid, articulating across an open joint space." },
       { id: "glenoid", name: "Glenoid (in profile)", description: "Anterior and posterior rims superimposed into a sharp vertical line." },
       { id: "bankart", name: "Bankart Fragment", injuryOnly: "bankart", description: "Inferior glenoid rim in profile: a small fragment / step-off below the glenoid." },
-      { id: "gh-joint-space", name: "GH Joint Space", description: "Open joint space — measure here for cartilage loss in osteoarthritis." },
+      { id: "gh-joint-space", name: "GH Joint Space", description: "Open joint space. Measure here for cartilage loss in osteoarthritis." },
       { id: "greater-tuberosity", name: "Greater Tuberosity", description: "Profiled laterally with slight external rotation." },
       { id: "acromion", name: "Acromion", description: "Overlies the humeral head superiorly." },
       { id: "coracoid", name: "Coracoid Process", description: "Projects over the upper glenoid in the oblique." },
@@ -276,7 +276,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       "Humeral head centred over the junction of the 'Y' when reduced",
     ],
     commonErrors: [
-      "Under-rotation — scapular body appears as a wide triangle",
+      "Under-rotation: scapular body appears as a wide triangle",
       "Ribs superimposing the scapular body when over-rotated",
     ],
     landmarks: [
@@ -313,7 +313,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       "Tube at the hip level; horizontal beam angled 25–30° medially",
     ],
     primaryPurpose:
-      "Inferosuperior axial view of the head-to-glenoid relationship — the orthogonal to the AP for dislocation.",
+      "Inferosuperior axial view of the head-to-glenoid relationship, the orthogonal to the AP for dislocation.",
     indications: [
       "Anterior / posterior dislocation confirmation",
       "Glenoid rim (Bankart) and Hill-Sachs lesions",
@@ -325,13 +325,13 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       "Lesser tubercle in profile anteriorly",
     ],
     commonErrors: [
-      "Insufficient abduction — glenoid foreshortened",
+      "Insufficient abduction: glenoid foreshortened",
       "Forcing abduction in suspected fracture (use Velpeau or scapular Y)",
     ],
     landmarks: [
       { id: "humeral-head", name: "Humeral Head", description: "Should sit congruently against the glenoid; anterior displacement indicates anterior dislocation." },
       { id: "glenoid", name: "Glenoid", description: "Seen in profile as the articular surface facing the head." },
-      { id: "coracoid", name: "Coracoid Process", description: "Points anteriorly (up on the image) — orientation marker." },
+      { id: "coracoid", name: "Coracoid Process", description: "Points anteriorly (up on the image). Orientation marker." },
       { id: "acromion", name: "Acromion", description: "Projects posteriorly over the head." },
       { id: "bankart", name: "Bankart Fragment", injuryOnly: "bankart", description: "Anterior (upper) glenoid rim: the bony chip sits displaced anterior-medially off the rim." },
       { id: "reverse-hill-sachs", name: "Reverse Hill-Sachs", injuryOnly: "reverse-hill-sachs", description: "Anterior (upper) contour of the head: impaction trough from the posterior glenoid rim." },
@@ -351,7 +351,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     centralRay: {
       tiltDeg: 25,
       direction: "Anteromedial",
-      entryPoint: "Axilla, ~5 in (13 cm) distal to the acromion — angled 25° anterior (from horizontal) and 25° medial",
+      entryPoint: "Axilla, ~5 in (13 cm) distal to the acromion, angled 25° anterior (from horizontal) and 25° medial",
     },
     crTarget: [0.15, -0.05, 0],
     beamDirection: [-0.416, -0.807, -0.416],
@@ -365,7 +365,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       "CR 25° anterior from horizontal and 25° medial, centred to the axilla",
     ],
     primaryPurpose:
-      "Tangential view of the anterior-inferior glenoid rim — the classic projection for a bony Bankart lesion.",
+      "Tangential view of the anterior-inferior glenoid rim, the classic projection for a bony Bankart lesion.",
     indications: [
       "Bony Bankart lesion after anterior dislocation",
       "Recurrent anterior instability",
@@ -377,12 +377,12 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       "Coracoid projected anteriorly, acromion over the posterior head",
     ],
     commonErrors: [
-      "Missing either 25° angle — the rim is no longer tangential",
+      "Missing either 25° angle: the rim is no longer tangential",
       "Arm not abducted enough, foreshortening the glenoid",
     ],
     landmarks: [
-      { id: "anterior-glenoid-rim", name: "Anterior-Inferior Rim", description: "Seen tangentially on the West Point — look for a step-off, fragment or loss of the rim contour." },
-      { id: "bankart", name: "Bankart Fragment", injuryOnly: "bankart", description: "Bony chip displaced anterior-medially off the anterior-inferior rim — best demonstrated on this view." },
+      { id: "anterior-glenoid-rim", name: "Anterior-Inferior Rim", description: "Seen tangentially on the West Point. Look for a step-off, fragment or loss of the rim contour." },
+      { id: "bankart", name: "Bankart Fragment", injuryOnly: "bankart", description: "Bony chip displaced anterior-medially off the anterior-inferior rim. Best demonstrated on this view." },
       { id: "hill-sachs", name: "Hill-Sachs Defect", injuryOnly: "hill-sachs", description: "Posterolateral head impaction, also profiled on the West Point." },
       { id: "humeral-head", name: "Humeral Head", description: "Articulates with the glenoid; anterior instability shows as subluxation toward the coracoid." },
       { id: "glenoid", name: "Glenoid", description: "Articular surface in profile, angled to throw the anterior-inferior rim clear." },
@@ -423,15 +423,15 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       "Joint space open and measurable",
     ],
     commonErrors: [
-      "Standard kVp over-penetrates — AC joint appears burned out",
-      "Insufficient cephalad angle — spine of scapula overlaps joint",
+      "Standard kVp over-penetrates: AC joint appears burned out",
+      "Insufficient cephalad angle: spine of scapula overlaps joint",
     ],
     landmarks: [
       { id: "ac-joint", name: "AC Joint", description: "Isolated above the scapular spine by the 10–15° cephalad angle." },
       { id: "clavicle", name: "Distal Clavicle", description: "Elevated on the image; assess for widening or step-off." },
       { id: "acromion", name: "Acromion", description: "Lateral partner of the AC joint; compare its alignment with the clavicle." },
       { id: "coracoid", name: "Coracoid Process", description: "Coracoclavicular distance helps grade AC separations." },
-      { id: "humeral-head", name: "Humeral Head", description: "Under-penetrated at Zanca technique — not the target of this view." },
+      { id: "humeral-head", name: "Humeral Head", description: "Under-penetrated at Zanca technique. Not the target of this view." },
     ],
   },
 ];

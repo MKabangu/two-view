@@ -13,7 +13,7 @@ export default function EducationalBanner() {
           For educational use only
         </span>
         <p className="text-[#D4D4D8]" data-testid="educational-banner-text">
-          Simulated images for training radiographic positioning — not for clinical diagnosis or patient care.
+          Simulated images for training radiographic positioning. Not for clinical diagnosis or patient care.
         </p>
       </div>
     </div>

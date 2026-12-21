@@ -235,17 +235,17 @@ function StageHud({
   onCopy: () => void;
 }) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
+    <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-3 p-4">
       <div
         data-testid="stage-3d-hud"
-        className="pointer-events-auto grid grid-cols-2 gap-x-6 gap-y-2 rounded-xl border border-slate-700/50 bg-slate-950/80 px-4 py-3 shadow-lg backdrop-blur-md"
+        className="pointer-events-auto grid shrink-0 grid-cols-2 gap-x-6 gap-y-2 rounded-xl border border-slate-700/50 bg-slate-950/80 px-4 py-3 shadow-lg backdrop-blur-md"
       >
         <Readout label="Torso rotation" value={torsoLabel(view)} testId="torso-rot-display" />
         <Readout label="CR tilt" value={view.centralRay.tiltDeg === 0 ? "0°" : crLabel(view)} testId="cr-tilt-display" />
         <Readout label="Abduction" value={`${view.humerusAbductionDeg}°`} testId="humerus-abduction-display" />
         <Readout label="Arm rotation" value={armRotationLabel(view.humerusRotationDeg)} testId="humerus-rotation-display" />
       </div>
-      <div className="pointer-events-auto flex flex-col items-end gap-2 sm:flex-row sm:items-start">
+      <div className="pointer-events-auto flex flex-wrap items-start gap-2">
         <Button
           data-testid="beams-eye-btn"
           variant="outline"

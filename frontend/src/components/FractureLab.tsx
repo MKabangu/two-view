@@ -148,7 +148,7 @@ function DisplacementSlider({
         className="h-1.5 flex-1 cursor-pointer appearance-auto accent-amber-500 disabled:cursor-not-allowed disabled:opacity-40"
       />
       <span data-testid="fracture-level-value" className="w-24 text-right font-mono text-sm tabular-nums text-amber-300">
-        {enabled ? `${Math.round(shown * 100)}%` : "—"}
+        {enabled ? `${Math.round(shown * 100)}%` : "-"}
         <span className="ml-1 text-[10px] text-slate-500">{levelLabel(shown)}</span>
       </span>
     </div>
@@ -264,7 +264,7 @@ export default function FractureLab({
         <div>
           <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">Injury lab · AO/OTA 11 fractures & glenohumeral dislocations</p>
           <h2 className="font-heading text-lg font-bold tracking-tight text-slate-100">
-            {injury ? `${injury.code} — ${injury.name}` : "Intact, reduced shoulder"}
+            {injury ? `${injury.code}: ${injury.name}` : "Intact, reduced shoulder"}
           </h2>
         </div>
         <div className="flex gap-1.5">

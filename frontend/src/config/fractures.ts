@@ -56,7 +56,7 @@ export const FRACTURES: FractureType[] = [
     code: "11A2",
     name: "Surgical neck",
     parts: "Extra-articular, unifocal, 2-part",
-    description: "Transverse fracture through the surgical neck below the tuberosities — the classic osteoporotic fracture.",
+    description: "Transverse fracture through the surgical neck below the tuberosities, the classic osteoporotic fracture.",
     displacement: "Pectoralis major draws the shaft medially and anteriorly; the head tilts into varus.",
     bestViews: ["ap", "scapular-y", "axillary"],
     radiographicSigns: [
@@ -160,8 +160,8 @@ export const DISLOCATIONS: DislocationType[] = [
       "Scapular Y: head sits anterior to the centre of the Y, under the coracoid limb",
       "Axillary: head lies anterior to the glenoid, toward the coracoid",
       "AP: head displaced medially and inferior to the coracoid",
-      "Hill-Sachs: posterolateral head impaction — best on AP internal rotation and axillary after reduction",
-      "Bony Bankart: anterior-inferior glenoid rim chip — West Point (classic), axillary, Grashey",
+      "Hill-Sachs: posterolateral head impaction, best on AP internal rotation and axillary after reduction",
+      "Bony Bankart: anterior-inferior glenoid rim chip, seen on West Point (classic), axillary, Grashey",
     ],
     headOffset: [0.2, -0.14, 0.3],
     extraAbductionDeg: 15,
@@ -187,7 +187,7 @@ export const DISLOCATIONS: DislocationType[] = [
     code: "POST",
     name: "Posterior dislocation",
     parts: "Glenohumeral dislocation · ~2–4% (seizures, electric shock)",
-    description: "The head is driven backward behind the glenoid and locked in internal rotation — easily missed on the AP alone.",
+    description: "The head is driven backward behind the glenoid and locked in internal rotation, easily missed on the AP alone.",
     displacement: "Head moves posterior and slightly medial; the arm is fixed in internal rotation and cannot be externally rotated.",
     bestViews: ["axillary", "scapular-y", "grashey", "ap"],
     radiographicSigns: [
