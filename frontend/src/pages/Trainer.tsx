@@ -33,7 +33,7 @@ export default function Trainer() {
       <Toaster richColors />
 
       <main className="mx-auto grid w-full max-w-[1720px] flex-1 grid-cols-1 gap-6 p-4 md:p-6 lg:grid-cols-12">
-        <div className="flex flex-col gap-4 lg:sticky lg:top-[140px] lg:col-span-6 lg:self-start">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-[129px] lg:col-span-6 lg:self-start">
           <RadiographStage view={view} injury={injury} displacement={displaced ? level : 0} lesions={lesions} />
         </div>
         <div className="flex flex-col gap-4 lg:col-span-6">

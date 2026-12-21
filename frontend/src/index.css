@@ -76,6 +76,11 @@
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
     --radius: 0.625rem;
+    /* Concentric corners: inner radius = outer radius - the gap between them.
+       Cards have 16px padding + a 1px border, so anything against a card's edge is 17px in.
+       Change --radius-card and everything inside follows. */
+    --radius-card: 28px;
+    --radius-panel: calc(var(--radius-card) - 17px);
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
     --sidebar-primary: oklch(0.205 0 0);

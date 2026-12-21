@@ -15,7 +15,7 @@ export default function AppHeader({ viewId, onViewChange }: AppHeaderProps) {
       <EducationalBanner />
       <div className="mx-auto flex max-w-[1720px] flex-col gap-3 px-4 py-3 md:px-8 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
-          <div className="grid size-9 place-items-center rounded-lg border border-cyan-500/40 bg-cyan-500/10">
+          <div className="grid size-9 place-items-center rounded-(--radius-panel) border border-cyan-500/40 bg-cyan-500/10">
             <Scan className="size-5 text-[#38BDF8]" aria-hidden />
           </div>
           <div>

@@ -97,7 +97,7 @@ function LandmarkDetail({ landmark: selected }: { landmark: Landmark | null }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 8 }}
           transition={{ duration: 0.2 }}
-          className="absolute inset-x-3 bottom-3 z-20 rounded-lg border border-amber-500/40 bg-slate-950/85 p-3 backdrop-blur-md"
+          className="absolute inset-x-1 bottom-1 z-20 rounded-[calc(var(--radius-panel)-5px)] border border-amber-500/40 bg-slate-950/85 p-3 backdrop-blur-md"
         >
           <p data-testid="landmark-detail-name" className="font-heading text-sm font-bold text-amber-300">{selected.name}</p>
           <p data-testid="landmark-detail-description" className="text-xs leading-relaxed text-slate-300">{selected.description}</p>
@@ -184,8 +184,8 @@ export default function RadiographStage({ view, injury = null, displacement = 0,
     });
 
   return (
-    <section data-testid="radiograph-stage" className="flex flex-col gap-3 rounded-2xl border border-slate-800 bg-[#111827] p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section data-testid="radiograph-stage" className="flex flex-col gap-3 rounded-(--radius-card) border border-slate-800 bg-[#111827] p-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
             Simulated radiograph · BodyParts3D projection · Right shoulder
@@ -205,7 +205,7 @@ export default function RadiographStage({ view, injury = null, displacement = 0,
         />
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-slate-800 bg-[#03070A] shadow-[inset_0_0_80px_rgba(56,189,248,0.06)]">
+      <div className="relative overflow-hidden rounded-(--radius-panel) border border-slate-800 bg-[#03070A] shadow-[inset_0_0_80px_rgba(56,189,248,0.06)]">
         <div
           data-testid="xray-container"
           className="relative aspect-square w-full lg:max-h-[calc(100vh-300px)]"

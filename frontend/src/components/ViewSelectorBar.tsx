@@ -20,7 +20,7 @@ export default function ViewSelectorBar({ activeId, onChange }: Props) {
         <SelectTrigger
           data-testid="view-select"
           aria-label="Shoulder position"
-          className="h-auto min-w-[280px] border-slate-700 bg-[#0D1520] py-2 transition-[border-color] hover:border-cyan-500/50"
+          className="h-auto min-w-[280px] rounded-(--radius-panel) border-slate-700 bg-[#0D1520] py-2 transition-[border-color] hover:border-cyan-500/50"
         >
           <SelectValue>
             {(v) => (
@@ -31,12 +31,12 @@ export default function ViewSelectorBar({ activeId, onChange }: Props) {
             )}
           </SelectValue>
         </SelectTrigger>
-        <SelectContent className="border-slate-700 bg-[#0D1520]">
+        <SelectContent className="w-auto max-w-(--available-width) min-w-(--anchor-width) rounded-(--radius-panel) border-slate-700 p-1 bg-[#0D1520]">
           {SHOULDER_VIEWS.map((v) => (
-            <SelectItem key={v.id} value={v.id} data-testid={`view-option-${v.id}`} className="py-2">
+            <SelectItem key={v.id} value={v.id} data-testid={`view-option-${v.id}`} className="rounded-[calc(var(--radius-panel)-4px)] py-2">
               <span className="flex flex-col items-start">
                 <span className="font-heading text-sm font-bold">{v.label}</span>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs whitespace-normal text-slate-400">
                   {v.subtitle} · <span className="font-mono">{angles(v.id)}</span>
                 </span>
               </span>

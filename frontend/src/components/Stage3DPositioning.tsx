@@ -336,7 +336,7 @@ function StageHud({
     <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-3 p-4">
       <div
         data-testid="stage-3d-hud"
-        className="pointer-events-auto grid max-w-full shrink-0 grid-cols-[auto_auto] gap-x-4 gap-y-2 rounded-xl border border-slate-700/50 bg-slate-950/80 px-3 py-3 sm:gap-x-6 sm:px-4 shadow-lg backdrop-blur-md"
+        className="pointer-events-auto grid max-w-full shrink-0 grid-cols-[auto_auto] gap-x-4 gap-y-2 rounded-(--radius-panel) border border-slate-700/50 bg-slate-950/80 px-3 py-3 sm:gap-x-6 sm:px-4 shadow-lg backdrop-blur-md"
       >
         <Readout label="Torso rotation" value={torsoLabel(view)} testId="torso-rot-display" />
         <Readout label="CR tilt" value={view.centralRay.tiltDeg === 0 ? "0°" : crLabel(view)} testId="cr-tilt-display" />
@@ -389,7 +389,7 @@ function BeamsEyeOverlay({ view }: { view: ShoulderView }) {
       </div>
       <p
         data-testid="beams-eye-caption"
-        className="absolute bottom-12 rounded-md border border-slate-700/50 bg-slate-950/80 px-3 py-1.5 text-center font-mono text-[11px] uppercase tracking-wider text-slate-300 backdrop-blur-md"
+        className="absolute bottom-12 rounded-(--radius-panel) border border-slate-700/50 bg-slate-950/80 px-3 py-1.5 text-center font-mono text-[11px] uppercase tracking-wider text-slate-300 backdrop-blur-md"
       >
         Beam&apos;s-eye · CR {crLabel(view)} → {view.centralRay.entryPoint}
       </p>
@@ -450,7 +450,7 @@ export default function Stage3DPositioning({ view, injury = null, displacement =
   return (
     <section
       data-testid="stage-3d"
-      className="relative h-[560px] overflow-hidden rounded-2xl border border-slate-800 bg-[#070B0E] lg:h-[620px]"
+      className="relative h-[560px] overflow-hidden rounded-(--radius-card) border border-slate-800 bg-[#070B0E] lg:h-[620px]"
     >
       <StageScene
         view={view}

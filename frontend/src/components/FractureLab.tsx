@@ -79,7 +79,7 @@ function ViewJumpButton({
       data-testid={testId}
       onClick={() => onClick(viewId)}
       className={cn(
-        "rounded-md border px-2 py-0.5 text-[11px] transition-colors",
+        "rounded-full border px-2.5 py-0.5 text-[11px] transition-colors",
         active ? "border-cyan-500/60 text-[#38BDF8]" : "border-slate-700 text-slate-300 hover:text-slate-100",
       )}
     >
@@ -171,7 +171,7 @@ function LesionPanel({
   return (
     <div className="mt-3 space-y-2" data-testid="lesion-panel">
       {dislocation.lesions.map((l) => (
-        <div key={l.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2">
+        <div key={l.id} className="flex flex-wrap items-center gap-3 rounded-(--radius-panel) border border-amber-500/30 bg-amber-500/5 px-3 py-2">
           <label className="flex cursor-pointer items-center gap-2 text-sm text-amber-200">
             <Checkbox
               data-testid={`lesion-checkbox-${l.id}`}
@@ -259,8 +259,8 @@ export default function FractureLab({
   };
 
   return (
-    <section data-testid="fracture-lab" className="rounded-2xl border border-slate-800 bg-[#111827] p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <section data-testid="fracture-lab" className="rounded-(--radius-card) border border-slate-800 bg-[#111827] p-4">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">Injury lab · AO/OTA 11 fractures & glenohumeral dislocations</p>
           <h2 className="font-heading text-lg font-bold tracking-tight text-slate-100">

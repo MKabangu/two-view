@@ -33,7 +33,7 @@ function GuideList({ title, items, testId, caution = false }: GuideListProps) {
 /** Central ray numbers, styled like the readouts on the 3D stage */
 function CentralRayPanel({ view }: { view: ShoulderView }) {
   return (
-    <dl className="grid gap-x-6 gap-y-3 rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3 @md:grid-cols-[auto_1fr]">
+    <dl className="grid gap-x-6 gap-y-3 rounded-(--radius-panel) border border-slate-800 bg-slate-950/60 px-4 py-3 @md:grid-cols-[auto_1fr]">
       <div>
         <dt className={LABEL}>Central ray</dt>
         <dd data-testid="guide-cr-angle" className="font-mono text-lg font-semibold tabular-nums text-[#38BDF8]">
@@ -63,7 +63,7 @@ export default function PositioningGuideCard({ view }: { view: ShoulderView }) {
       initial={ENTER}
       animate={SHOWN}
       transition={EASE_OUT}
-      className="@container rounded-2xl border border-slate-800 bg-[#111827] p-4"
+      className="@container rounded-(--radius-card) border border-slate-800 bg-[#111827] p-4"
     >
       <p className={LABEL}>Positioning guide · {view.subtitle}</p>
       <h2 data-testid="guide-view-title" className="font-heading text-lg font-bold tracking-tight text-slate-100">
