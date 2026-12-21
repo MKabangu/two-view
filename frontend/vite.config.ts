@@ -7,7 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   // GitHub Pages serves the site from a subfolder named after the repository.
   // If the repository gets a different name, change this to match it.
-  base: "/shoulder-view-trainer/",
+  base: "/two-view/",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: [

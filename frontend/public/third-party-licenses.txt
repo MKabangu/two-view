@@ -1,6 +1,6 @@
 Third-party licenses
 
-Shoulder View Trainer includes the software and fonts below. Each keeps its
+Two View includes the software and fonts below. Each keeps its
 own license. The bone model is listed last.
 
 ========================================================================

@@ -19,8 +19,8 @@ export default function AppHeader({ viewId, onViewChange }: AppHeaderProps) {
             <Scan className="size-5 text-[#38BDF8]" aria-hidden />
           </div>
           <div>
-            <h1 data-testid="app-title" className="font-heading text-xl font-bold tracking-tight">Shoulder View Trainer</h1>
-            <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">Radiographic positioning lab</p>
+            <h1 data-testid="app-title" className="font-heading text-xl font-bold tracking-tight">Two View</h1>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">Fracture and X-ray view trainer</p>
           </div>
         </div>
         <ViewSelectorBar activeId={viewId} onChange={onViewChange} />

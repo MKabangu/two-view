@@ -1,6 +1,6 @@
-# Shoulder View Trainer — SPEC
+# Two View — SPEC
 
-Educational, frontend-only shoulder X-ray positioning trainer (no backend features, no auth, no persistence).
+Educational, frontend-only fracture and X-ray view trainer. Covers the shoulder so far; more body parts are planned (no backend features, no auth, no persistence).
 
 ## Data
 - `frontend/src/config/shoulder.ts` — typed `ShoulderView[]` for the 8 views: torso rotation, humeral abduction/rotation, central ray (tilt, direction, entry point), 3D CR target, patient setup, purpose, indications, criteria, errors, landmarks (pin positions are in `LANDMARK_ANCHORS`).

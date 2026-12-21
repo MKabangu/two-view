@@ -1,8 +1,11 @@
-# Shoulder View Trainer
+# Two View
 
-An interactive trainer for shoulder X-ray positioning. Pick a view, see how the
-patient, beam and detector line up in 3D, and compare the simulated radiograph.
-The injury lab adds proximal humerus fractures and shoulder dislocations.
+A fracture and X-ray view trainer. The name comes from a basic rule of fracture
+imaging: one view is not enough. It starts with the shoulder, and more body parts
+are planned.
+
+Pick a view, see how the patient, beam and detector line up in 3D, and compare the
+simulated radiograph. The injury lab adds proximal humerus fractures and shoulder dislocations.
 
 **For educational use only. Not for clinical diagnosis or patient care.**
 All images are simulated. The app contains no patient data.
@@ -13,7 +16,7 @@ You need [Node.js](https://nodejs.org). Open a terminal in the `frontend` folder
 
 1. Install the packages (first time only): `npx yarn@1.22.22 install`
 2. Start the app: `npm run dev`
-3. Open the address it prints: http://localhost:3000/shoulder-view-trainer/
+3. Open the address it prints: http://localhost:3000/two-view/
 4. Press `Ctrl+C` in the terminal to stop it.
 
 If PowerShell says running scripts is disabled, type `npm.cmd` instead of `npm`
