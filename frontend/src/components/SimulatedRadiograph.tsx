@@ -25,7 +25,7 @@ function SourceCamera({ view }: { view: ShoulderView }) {
   });
   const goal = useRef({ target: new THREE.Vector3(), dir: new THREE.Vector3(), up: new THREE.Vector3() });
 
-  useFrame((_, dt) => {
+  useFrame(({ size }, dt) => {
     const cur = s.current;
     const g = goal.current;
     g.target.set(...view.crTarget);
@@ -38,6 +38,12 @@ function SourceCamera({ view }: { view: ShoulderView }) {
     camera.position.copy(cur.target).addScaledVector(cur.dir, SID);
     camera.up.copy(cur.up);
     camera.lookAt(cur.target);
+    // In a tall, narrow frame, zoom out so the sides of the shoulder are not cropped
+    const zoom = Math.min(1, size.width / size.height);
+    if (camera.zoom !== zoom) {
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
+    }
   });
   return null;
 }

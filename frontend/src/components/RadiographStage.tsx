@@ -183,8 +183,10 @@ export default function RadiographStage({ view, injury = null, displacement = 0,
       return next;
     });
 
+  // On desktop the card fills the space between the header (129px) and the page margin (24px),
+  // so its top and bottom line up with the column beside it. The image takes up the slack.
   return (
-    <section data-testid="radiograph-stage" className="flex flex-col gap-3 rounded-(--radius-card) border border-slate-800 bg-[#111827] p-4">
+    <section data-testid="radiograph-stage" className="flex flex-col gap-3 lg:h-[calc(100vh-153px)] lg:min-h-[560px] rounded-(--radius-card) border border-slate-800 bg-[#111827] p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
@@ -205,10 +207,10 @@ export default function RadiographStage({ view, injury = null, displacement = 0,
         />
       </div>
 
-      <div className="relative overflow-hidden rounded-(--radius-panel) border border-slate-800 bg-[#03070A] shadow-[inset_0_0_80px_rgba(56,189,248,0.06)]">
+      <div className="relative overflow-hidden lg:min-h-0 lg:flex-1 rounded-(--radius-panel) border border-slate-800 bg-[#03070A] shadow-[inset_0_0_80px_rgba(56,189,248,0.06)]">
         <div
           data-testid="xray-container"
-          className="relative aspect-square w-full lg:max-h-[calc(100vh-300px)]"
+          className="relative aspect-square w-full lg:aspect-auto lg:h-full"
           style={{ filter: inverted ? XRAY_FILTER_INVERTED : XRAY_FILTER }}
         >
           <SimulatedRadiograph
