@@ -85,7 +85,7 @@ export const FRACTURES: FractureType[] = [
     id: "11C1",
     code: "11C1",
     name: "Anatomical neck",
-    parts: "Articular, 2-part",
+    parts: "Articular or 4-part",
     description: "Fracture line through the anatomical neck separating the articular head from the tuberosities.",
     displacement: "The free articular segment tilts and slides; high risk of avascular necrosis.",
     bestViews: ["grashey", "axillary"],

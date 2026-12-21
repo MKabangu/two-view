@@ -31,6 +31,7 @@ To check the finished version of the site, run `npm run build`, then
 | `frontend/src/components/` | The parts of the screen |
 | `frontend/public/models/` | The 3D shoulder model |
 | `frontend/vite.config.ts` | Build settings, including the site address |
+| `frontend/public/third-party-licenses.txt` | Licenses for the packages, fonts and bone model |
 | `scripts/build_bp3d_glb.py` | Rebuilds the 3D model from its source files |
 | `memory/SPEC.md` | Detailed feature notes |
 
@@ -51,3 +52,18 @@ endorsed this app.
 Fracture codes: Meinberg E, Agel J, Roberts C, et al. Fracture and Dislocation
 Classification Compendium, 2018. *J Orthop Trauma* 2018;32(Suppl 1):S1-S170.
 [doi:10.1097/BOT.0000000000001063](https://doi.org/10.1097/BOT.0000000000001063)
+Classification by the AO Foundation and the Orthopaedic Trauma Association (OTA).
+The OTA [allows its use](https://ota.org/research/publications/fracture-and-dislocation-compendium)
+for research, education and medical purposes, but not commercial use. This app uses
+the codes and short labels only. The drawings are its own. The AO Foundation and OTA
+have not reviewed or endorsed this app.
+
+## License
+
+The code is under the [MIT License](LICENSE). These parts are not covered by it:
+
+- **Bone model** (`frontend/public/models/shoulder-bp3d.glb`): CC BY-SA 2.1 Japan.
+- **Positioning material from Radiography 101:** belongs to its owner. Non-commercial
+  teaching use only, with credit.
+- **AO/OTA codes and labels:** belong to their owners. Non-commercial use only.
+- **Packages and fonts:** see [third-party licenses](frontend/public/third-party-licenses.txt).
