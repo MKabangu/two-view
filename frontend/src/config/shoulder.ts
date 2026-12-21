@@ -117,7 +117,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     patientSetup: [
       "Erect or supine, posterior shoulder against the IR, no torso rotation",
       "Slightly abduct the arm and supinate the hand (palm forward)",
-      "Externally rotate until the humeral epicondyles are parallel to the IR",
+      "Turn the whole arm outward until a line through the epicondyles lies parallel to the IR",
       "Suspend respiration during exposure",
     ],
     primaryPurpose:
@@ -148,7 +148,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
   {
     id: "ap-internal",
     label: "AP Internal",
-    subtitle: "Back of hand on hip",
+    subtitle: "Dorsum of hand against hip",
     torsoRotationDeg: 0,
     humerusAbductionDeg: 15,
     humerusRotationDeg: -45,
@@ -160,8 +160,8 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     crTarget: [0.15, -0.1, 0],
     patientSetup: [
       "Erect or supine, posterior shoulder against the IR, no torso rotation",
-      "Flex the elbow and rest the back of the hand on the hip",
-      "Internally rotate until the humeral epicondyles are perpendicular to the IR",
+      "Bend the elbow so the dorsum of the hand rests against the hip",
+      "Turn the whole arm inward until a line through the epicondyles is at 90° to the IR",
       "Suspend respiration during exposure",
     ],
     primaryPurpose:
@@ -173,7 +173,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     ],
     evaluationCriteria: [
       "Lesser tubercle in profile on the medial humerus",
-      "Greater tubercle superimposed over the humeral head ('light-bulb' head)",
+      "Greater tubercle projected over the head, which takes on a rounded 'light-bulb' shape",
       "Epicondyles perpendicular to the IR",
     ],
     commonErrors: [
@@ -266,8 +266,8 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       "Trauma when the arm cannot be abducted",
     ],
     evaluationCriteria: [
-      "Scapular body seen end-on, forming the stem of the 'Y'",
-      "Acromion and coracoid form the upper arms of the 'Y'",
+      "Scapular body edge-on, making the lower limb of the 'Y'",
+      "Coracoid in front and acromion behind make the two upper limbs",
       "Humeral head centred over the junction of the 'Y' when reduced",
     ],
     commonErrors: [
@@ -295,7 +295,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     centralRay: {
       tiltDeg: 30,
       direction: "Medial",
-      entryPoint: "Through the axilla to the glenohumeral joint (horizontal, 25–30° medial)",
+      entryPoint: "Axilla, with a horizontal beam turned 25–30° medially toward the glenohumeral joint",
     },
     crTarget: [0.1, 0, 0],
     beamDirection: [-0.5, -0.866, 0],
@@ -303,7 +303,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     imageUp: [0, 0, 1],
     patientSetup: [
       "Supine with the shoulder raised ~2 in (5 cm) on a support",
-      "Abduct the arm as close to 90° as safely tolerated, in external rotation (palm up)",
+      "Bring the arm out toward 90° of abduction, only as far as the patient safely tolerates, externally rotated (palm up)",
       "IR vertical against the superior shoulder, pressed toward the neck",
       "Tube at the hip level; horizontal beam angled 25–30° medially",
     ],
@@ -400,7 +400,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     crTarget: [0.18, 0.37, -0.04],
     patientSetup: [
       "Erect AP, back against the IR, no torso rotation",
-      "Arms relaxed at the sides in neutral rotation",
+      "Let both arms hang loosely in neutral rotation",
       "Use ~50% of standard shoulder kVp to avoid burning out the AC joint",
       "Collimate tightly to the AC joint",
     ],
@@ -412,7 +412,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       "AC joint osteoarthritis and loose bodies",
     ],
     evaluationCriteria: [
-      "AC joint projected clear of the scapular spine",
+      "Scapular spine does not overlap the AC joint",
       "Distal clavicle and acromion visible with soft-tissue technique",
       "Joint space open and measurable",
     ],

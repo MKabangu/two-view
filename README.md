@@ -43,3 +43,11 @@ Bone model: BodyParts3D, (c) The Database Center for Life Science, licensed unde
 [CC BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/).
 Meshes were combined, repositioned and rescaled for this app. The app also splits
 and moves them to show injuries.
+
+Positioning reference: [Radiography 101](https://radiography101.org/articles/shoulder-xray-positioning),
+used with attribution for non-commercial teaching. Radiography 101 has not reviewed or
+endorsed this app.
+
+Fracture codes: Meinberg E, Agel J, Roberts C, et al. Fracture and Dislocation
+Classification Compendium, 2018. *J Orthop Trauma* 2018;32(Suppl 1):S1-S170.
+[doi:10.1097/BOT.0000000000001063](https://doi.org/10.1097/BOT.0000000000001063)

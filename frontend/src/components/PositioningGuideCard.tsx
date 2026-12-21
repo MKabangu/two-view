@@ -50,6 +50,33 @@ function CentralRayPanel({ view }: { view: ShoulderView }) {
   );
 }
 
+const SOURCES = [
+  { use: "Positioning reference", name: "Radiography 101", href: "https://radiography101.org/articles/shoulder-xray-positioning" },
+  {
+    use: "Fracture codes",
+    name: "AO/OTA Fracture and Dislocation Classification Compendium, 2018",
+    href: "https://doi.org/10.1097/BOT.0000000000001063",
+  },
+];
+
+/** Credit for the references behind the teaching text */
+function Sources() {
+  return (
+    <p data-testid="guide-sources" className="mt-5 border-t border-slate-800 pt-3 text-xs leading-relaxed text-slate-400">
+      <span className="font-semibold">Sources.</span>{" "}
+      {SOURCES.map(({ use, name, href }) => (
+        <span key={href}>
+          {use}:{" "}
+          <a href={href} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-slate-200">
+            {name}
+          </a>
+          .{" "}
+        </span>
+      ))}
+    </p>
+  );
+}
+
 const ENTER = { opacity: 0, y: 10 };
 const SHOWN = { opacity: 1, y: 0 };
 const EASE_OUT = { duration: 0.4, ease: [0.16, 1, 0.3, 1] as const };
@@ -81,6 +108,8 @@ export default function PositioningGuideCard({ view }: { view: ShoulderView }) {
         <GuideList title="Common errors" items={view.commonErrors} testId="guide-common-errors" caution />
         <GuideList title="Indications" items={view.indications} testId="guide-indications" />
       </div>
+
+      <Sources />
     </motion.section>
   );
 }
