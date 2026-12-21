@@ -4,7 +4,7 @@ import { Eye, EyeOff, Grid3x3, Contrast, ClipboardCopy } from "lucide-react";
 import { copyPngToClipboard, renderSnapshot, type SnapshotTarget } from "@/lib/snapshot";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { Landmark, ShoulderView } from "@/config/shoulder";
+import { SHOULDER_VIEWS, type Landmark, type ShoulderView } from "@/config/shoulder";
 import type { Injury, LesionId } from "@/config/fractures";
 import SimulatedRadiograph from "@/components/SimulatedRadiograph";
 
@@ -107,6 +107,30 @@ function LandmarkDetail({ landmark: selected }: { landmark: Landmark | null }) {
   );
 }
 
+const CHIP = "rounded-full border px-2.5 py-1 font-mono text-[11px]";
+
+/** Every set of landmark buttons that can appear: each view, with anterior or posterior dislocation lesions */
+const CHIP_SETS = SHOULDER_VIEWS.flatMap((v) => [
+  { key: `${v.id}-anterior`, landmarks: v.landmarks.filter((l) => l.injuryOnly !== "reverse-hill-sachs") },
+  { key: `${v.id}-posterior`, landmarks: v.landmarks.filter((l) => !l.injuryOnly || l.injuryOnly === "reverse-hill-sachs") },
+]);
+
+/**
+ * Invisible copies of every button set, stacked in one spot. They hold the space open at the
+ * height of the tallest set, so the X-ray above never changes size when the buttons change.
+ */
+function ChipSpacer() {
+  return CHIP_SETS.map(({ key, landmarks }) => (
+    <div key={key} aria-hidden className="invisible col-start-1 row-start-1 flex flex-wrap content-start gap-1.5">
+      {landmarks.map((l) => (
+        <span key={l.id} className={CHIP}>
+          {l.name}
+        </span>
+      ))}
+    </div>
+  ));
+}
+
 function LandmarkChips({
   landmarks,
   showPins,
@@ -119,7 +143,9 @@ function LandmarkChips({
   onToggle: (id: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-1.5" data-testid="landmark-chip-list">
+    <div className="grid">
+      <ChipSpacer />
+      <div className="col-start-1 row-start-1 flex flex-wrap content-start gap-1.5" data-testid="landmark-chip-list">
       {landmarks.map((l) => {
         const on = showPins && !hidden.has(l.id);
         return (
@@ -130,7 +156,8 @@ function LandmarkChips({
             disabled={!showPins}
             onClick={() => onToggle(l.id)}
             className={cn(
-              "rounded-full border px-2.5 py-1 font-mono text-[11px] transition-[color,background-color,border-color] duration-150 active:scale-[0.98] disabled:opacity-40",
+              CHIP,
+              "transition-[color,background-color,border-color] duration-150 active:scale-[0.98] disabled:opacity-40",
               on
                 ? "border-cyan-500/50 bg-cyan-500/10 text-[#38BDF8]"
                 : "border-slate-700 bg-transparent text-slate-400 hover:text-slate-200",
@@ -140,6 +167,7 @@ function LandmarkChips({
           </button>
         );
       })}
+      </div>
     </div>
   );
 }
