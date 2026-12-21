@@ -36,3 +36,6 @@ UI: `lesion-panel`, `lesion-checkbox-<id>`, `lesion-view-<id>-<viewId>`. Landmar
 
 ## Lying down (3D stage only)
 `ShoulderView.recumbent` (`supine` for Axillary, `prone` for West Point) makes `Room` in Stage3DPositioning.tsx turn the patient, tube and detector together onto a table. View geometry in `config/shoulder.ts` stays in the upright patient frame, so the simulated X-ray is unaffected.
+
+## What the surgeon needs
+`src/config/surgeonNeeds.ts`, keyed by injury id, shown at the top of the injury details in FractureLab. Only `11A2` and `anterior` have entries so far. Content is a draft: keep the "Draft for faculty review" tag until faculty approve it.
