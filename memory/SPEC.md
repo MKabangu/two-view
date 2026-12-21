@@ -38,4 +38,4 @@ UI: `lesion-panel`, `lesion-checkbox-<id>`, `lesion-view-<id>-<viewId>`. Landmar
 `ShoulderView.recumbent` (`supine` for Axillary, `prone` for West Point) makes `Room` in Stage3DPositioning.tsx turn the patient, tube and detector together onto a table. View geometry in `config/shoulder.ts` stays in the upright patient frame, so the simulated X-ray is unaffected.
 
 ## What the surgeon needs
-`src/config/surgeonNeeds.ts`, keyed by injury id, shown at the top of the injury details in FractureLab. Only `11A2` and `anterior` have entries so far. Content is a draft: keep the "Draft for faculty review" tag until faculty approve it.
+`src/config/surgeonNeeds.ts`, keyed by injury id, shown at the top of the injury details in FractureLab. Only `11A2` and `anterior` have entries so far. Keep it small: the decision plus two or three short bullets (`keyPoints`). Everything else stays closed under "More". Content is a draft: keep the "Draft" tag until faculty approve it.

@@ -204,7 +204,7 @@ function SourceLink({ source }: { source: Reference }) {
   );
 }
 
-/** The decision this injury drives, and the few findings that could change it */
+/** The decision and two or three key bullets. Details stay closed under "More". */
 function SurgeonPanel({ needs, activeViewId, onViewChange }: { needs: SurgeonNeeds; activeViewId: ViewId; onViewChange: (id: ViewId) => void }) {
   return (
     <section
@@ -216,52 +216,61 @@ function SurgeonPanel({ needs, activeViewId, onViewChange }: { needs: SurgeonNee
         <h3 id="surgeon-panel-title" className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#38BDF8]">
           <Stethoscope className="size-3.5" aria-hidden /> What the surgeon needs
         </h3>
-        <span className="rounded-full border border-amber-500/40 px-2.5 py-0.5 text-[11px] text-amber-300">Draft for faculty review</span>
+        <span className="rounded-full border border-amber-500/40 px-2 text-[11px] text-amber-300">Draft</span>
       </div>
-      <p data-testid="surgeon-decision" className="mt-2 font-heading text-base font-bold text-slate-100">{needs.decision}</p>
-      <p className="mt-1">
-        {needs.context} {needs.contextSource && <SourceLink source={needs.contextSource} />}
-      </p>
-
-      <ol className="mt-3 space-y-3" data-testid="surgeon-findings">
-        {needs.findings.map((f, i) => (
-          <li key={f.name}>
-            {f.stage && f.stage !== needs.findings[i - 1]?.stage && (
-              <p className="mb-2 border-t border-slate-800 pt-3 font-mono text-[10px] uppercase tracking-wider text-slate-400">{f.stage}</p>
-            )}
-            <p>
-              <span className="font-semibold text-slate-100">
-                {i + 1}. {f.name.endsWith("?") ? f.name : `${f.name}.`}
-              </span>{" "}
-              {f.why} {f.source && <SourceLink source={f.source} />}
-            </p>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {f.bestViews.map((id) => (
-                <ViewJumpButton key={id} viewId={id} active={id === activeViewId} onClick={onViewChange} testId={`surgeon-view-${i + 1}-${id}`}>
-                  See on {VIEW_LABEL[id]}
-                </ViewJumpButton>
-              ))}
-            </div>
-          </li>
+      <p data-testid="surgeon-decision" className="mt-1.5 font-semibold text-slate-100">{needs.decision}</p>
+      <ul className="mt-1 list-disc space-y-0.5 pl-4 marker:text-[#38BDF8]" data-testid="surgeon-key-points">
+        {needs.keyPoints.map((point) => (
+          <li key={point}>{point}</li>
         ))}
-      </ol>
+      </ul>
 
-      <div className="mt-3 space-y-2 border-t border-slate-800 pt-3">
-        <p>
-          <span className="font-semibold text-slate-100">If you can't tell, say so.</span> For example: "{needs.cannotTell}"
+      <details className="mt-1.5" data-testid="surgeon-more">
+        <summary className="w-fit cursor-pointer text-xs text-slate-400 hover:text-slate-200">More</summary>
+        <p className="mt-2">
+          {needs.context} {needs.contextSource && <SourceLink source={needs.contextSource} />}
         </p>
-        <p>
-          <span className="font-semibold text-slate-100">Suggest CT when:</span> {needs.suggestCt}
-        </p>
-      </div>
-      <div className="mt-3 space-y-1 border-t border-slate-800 pt-3 text-xs text-slate-400">
-        <p>
-          <span className="font-semibold text-amber-300">Faculty to confirm:</span> {needs.facultyCheck.join("; ")}.
-        </p>
-        <p>
-          Numbers are guides, not rules. Read more: <SourceLink source={FURTHER_READING} />
-        </p>
-      </div>
+
+        <ol className="mt-3 space-y-3" data-testid="surgeon-findings">
+          {needs.findings.map((f, i) => (
+            <li key={f.name}>
+              {f.stage && f.stage !== needs.findings[i - 1]?.stage && (
+                <p className="mb-2 border-t border-slate-800 pt-3 font-mono text-[10px] uppercase tracking-wider text-slate-400">{f.stage}</p>
+              )}
+              <p>
+                <span className="font-semibold text-slate-100">
+                  {i + 1}. {f.name.endsWith("?") ? f.name : `${f.name}.`}
+                </span>{" "}
+                {f.why} {f.source && <SourceLink source={f.source} />}
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {f.bestViews.map((id) => (
+                  <ViewJumpButton key={id} viewId={id} active={id === activeViewId} onClick={onViewChange} testId={`surgeon-view-${i + 1}-${id}`}>
+                    See on {VIEW_LABEL[id]}
+                  </ViewJumpButton>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-3 space-y-2 border-t border-slate-800 pt-3">
+          <p>
+            <span className="font-semibold text-slate-100">If you can't tell, say so.</span> For example: "{needs.cannotTell}"
+          </p>
+          <p>
+            <span className="font-semibold text-slate-100">Suggest CT when:</span> {needs.suggestCt}
+          </p>
+        </div>
+        <div className="mt-3 space-y-1 border-t border-slate-800 pt-3 text-xs text-slate-400">
+          <p>
+            <span className="font-semibold text-amber-300">Faculty to confirm:</span> {needs.facultyCheck.join("; ")}.
+          </p>
+          <p>
+            Numbers are guides, not rules. Read more: <SourceLink source={FURTHER_READING} />
+          </p>
+        </div>
+      </details>
     </section>
   );
 }
@@ -381,7 +390,7 @@ export default function FractureLab({
         }}
       />
 
-      {needs && <SurgeonPanel needs={needs} activeViewId={activeViewId} onViewChange={onViewChange} />}
+      {needs && <SurgeonPanel key={fractureId} needs={needs} activeViewId={activeViewId} onViewChange={onViewChange} />}
 
       {injury?.kind === "dislocation" && (
         <LesionPanel

@@ -20,6 +20,8 @@ export interface KeyFinding {
 
 export interface SurgeonNeeds {
   decision: string;
+  /** Two or three short bullets. Always visible, so keep them brief. Everything below sits under "More". */
+  keyPoints: string[];
   context: string;
   contextSource?: Reference;
   findings: KeyFinding[];
@@ -47,6 +49,7 @@ export const FURTHER_READING: Reference = {
 export const SURGEON_NEEDS: Record<string, SurgeonNeeds> = {
   "11A2": {
     decision: "Sling, fix it, or replace the joint?",
+    keyPoints: ["Joint located or dislocated", "Shaft displacement and head angle", "Any tuberosity or head involvement"],
     context:
       "In trials of mostly older adults, surgery did not give better function than a sling for most displaced fractures. The surgeon weighs your findings against the patient's age, health and goals.",
     contextSource: COCHRANE,
@@ -86,6 +89,7 @@ export const SURGEON_NEEDS: Record<string, SurgeonNeeds> = {
   },
   anterior: {
     decision: "Is it safe to reduce now? Will it need stabilizing later?",
+    keyPoints: ["Before reduction: direction, and any tuberosity or neck fracture", "After reduction: back in joint, Hill-Sachs, glenoid rim fracture"],
     context: "The first report guides the reduction. The one after it helps decide who needs more imaging or surgery.",
     findings: [
       {
