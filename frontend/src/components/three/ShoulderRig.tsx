@@ -34,7 +34,8 @@ function DentMarker({ id }: { id: DentId }) {
   );
 }
 
-const MODEL_URL = "/models/shoulder-bp3d.glb";
+// BASE_URL is the "base" setting in vite.config.ts, so the model is found on GitHub Pages too.
+const MODEL_URL = `${import.meta.env.BASE_URL}models/shoulder-bp3d.glb`;
 /** Greater tuberosity in the humerus frame (from the BodyParts3D right humerus) — rotation cue */
 const GREATER_TUBEROSITY: [number, number, number] = [-0.25, -0.02, 0.02];
 
