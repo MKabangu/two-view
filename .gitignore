@@ -1,0 +1,12 @@
+# Secrets: never commit these
+.env
+.env.*
+
+# Recreated by install/build commands
+node_modules/
+dist/
+__pycache__/
+
+# Medical images: do not add patient data to this project
+*.dcm
+*.dicom

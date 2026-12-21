@@ -1,0 +1,217 @@
+// Proximal humerus fractures (AO/OTA 2018, segment 11) — fragment motions drive the 3D + simulated X-ray animation.
+import type { Vec3, ViewId } from "@/config/shoulder";
+
+/** Humerus pieces produced by splitting the BodyParts3D mesh along the anatomical and surgical neck planes */
+export type FragmentId = "head" | "gt" | "lt" | "metaphysis" | "shaft";
+
+export interface FragmentMotion {
+  /** Translation when fully displaced (humerus frame, 1 unit = 100 mm) */
+  offset: Vec3;
+  /** Euler rotation in degrees when fully displaced */
+  rotationDeg: Vec3;
+  /** Pivot for the rotation (humerus frame) */
+  pivot: Vec3;
+}
+
+export interface FractureType {
+  kind: "fracture";
+  id: string;
+  code: string;
+  name: string;
+  parts: string;
+  description: string;
+  displacement: string;
+  bestViews: ViewId[];
+  radiographicSigns: string[];
+  motions: Partial<Record<FragmentId, FragmentMotion>>;
+}
+
+const SURGICAL_NECK_PIVOT: Vec3 = [-0.05, -0.25, 0];
+const GT_PIVOT: Vec3 = [-0.25, 0, 0];
+
+const SHAFT_MEDIAL: FragmentMotion = { offset: [0.13, 0.06, 0.08], rotationDeg: [0, 0, -6], pivot: [0, -0.25, 0] };
+const GT_SUPERIOR: FragmentMotion = { offset: [-0.05, 0.14, -0.07], rotationDeg: [0, 0, -15], pivot: GT_PIVOT };
+const PROXIMAL_VARUS: FragmentMotion = { offset: [-0.02, -0.05, 0], rotationDeg: [0, 0, 22], pivot: SURGICAL_NECK_PIVOT };
+const PROXIMAL_ROTATED: FragmentMotion = { offset: [0, -0.04, 0.02], rotationDeg: [0, 25, 15], pivot: SURGICAL_NECK_PIVOT };
+
+export const FRACTURES: FractureType[] = [
+  {
+    kind: "fracture",
+    id: "11A1",
+    code: "11A1",
+    name: "Greater tuberosity",
+    parts: "Extra-articular, unifocal, 2-part",
+    description: "Isolated fracture of the greater tuberosity, often after anterior dislocation.",
+    displacement: "Supraspinatus / infraspinatus pull the fragment superiorly and posteriorly under the acromion.",
+    bestViews: ["ap-external", "grashey", "axillary"],
+    radiographicSigns: [
+      "Fragment lifted above the humeral head on AP external rotation",
+      ">5 mm superior displacement may cause impingement",
+    ],
+    motions: { gt: GT_SUPERIOR },
+  },
+  {
+    kind: "fracture",
+    id: "11A2",
+    code: "11A2",
+    name: "Surgical neck",
+    parts: "Extra-articular, unifocal, 2-part",
+    description: "Transverse fracture through the surgical neck below the tuberosities — the classic osteoporotic fracture.",
+    displacement: "Pectoralis major draws the shaft medially and anteriorly; the head tilts into varus.",
+    bestViews: ["ap", "scapular-y", "axillary"],
+    radiographicSigns: [
+      "Cortical break below the tuberosities with varus angulation",
+      "Shaft translated medially on AP, anteriorly on scapular Y",
+    ],
+    motions: { head: PROXIMAL_VARUS, gt: PROXIMAL_VARUS, lt: PROXIMAL_VARUS, metaphysis: PROXIMAL_VARUS, shaft: SHAFT_MEDIAL },
+  },
+  {
+    kind: "fracture",
+    id: "11B1",
+    code: "11B1",
+    name: "Surgical neck + tuberosity",
+    parts: "Extra-articular, bifocal, 3-part",
+    description: "Surgical neck fracture with a separate greater tuberosity fragment.",
+    displacement: "Head internally rotated by subscapularis, tuberosity pulled superiorly, shaft medially.",
+    bestViews: ["ap", "scapular-y", "axillary"],
+    radiographicSigns: [
+      "Two fracture lines: surgical neck and tuberosity",
+      "Head appears rotated ('light bulb') relative to the shaft",
+    ],
+    motions: { head: PROXIMAL_ROTATED, lt: PROXIMAL_ROTATED, metaphysis: PROXIMAL_ROTATED, gt: GT_SUPERIOR, shaft: SHAFT_MEDIAL },
+  },
+  {
+    kind: "fracture",
+    id: "11C1",
+    code: "11C1",
+    name: "Anatomical neck",
+    parts: "Articular, 2-part",
+    description: "Fracture line through the anatomical neck separating the articular head from the tuberosities.",
+    displacement: "The free articular segment tilts and slides; high risk of avascular necrosis.",
+    bestViews: ["grashey", "axillary"],
+    radiographicSigns: [
+      "Fracture at the articular margin, above the tuberosities",
+      "Head tilted relative to the shaft on the true AP",
+    ],
+    motions: { head: { offset: [0.05, -0.07, -0.02], rotationDeg: [0, 0, 30], pivot: [0, 0, 0] } },
+  },
+  {
+    kind: "fracture",
+    id: "11C3",
+    code: "11C3",
+    name: "4-part (anatomical neck + metaphysis)",
+    parts: "Articular, 4-part",
+    description: "Head, greater tuberosity, lesser tuberosity and shaft are all separated.",
+    displacement: "Each fragment follows its muscle: GT superior, LT medial, shaft medial, head free.",
+    bestViews: ["ap", "scapular-y", "axillary"],
+    radiographicSigns: [
+      "Four separate fragments with loss of head–shaft contact",
+      "Trauma series (AP, scapular Y, axillary) needed to map fragments",
+    ],
+    motions: {
+      head: { offset: [0.08, -0.12, -0.05], rotationDeg: [10, 0, 40], pivot: [0, 0, 0] },
+      gt: { offset: [-0.06, 0.14, -0.08], rotationDeg: [0, 0, -20], pivot: GT_PIVOT },
+      lt: { offset: [0.07, -0.02, 0.1], rotationDeg: [0, 20, 0], pivot: [-0.06, -0.05, 0.19] },
+      metaphysis: SHAFT_MEDIAL,
+      shaft: SHAFT_MEDIAL,
+    },
+  },
+];
+
+export type LesionId = "hill-sachs" | "bankart" | "reverse-hill-sachs";
+
+export interface LesionDef {
+  id: LesionId;
+  name: string;
+  description: string;
+  bestViews: ViewId[];
+}
+
+export interface DislocationType {
+  kind: "dislocation";
+  id: string;
+  code: string;
+  name: string;
+  parts: string;
+  description: string;
+  displacement: string;
+  bestViews: ViewId[];
+  radiographicSigns: string[];
+  /** Where the humeral head ends up relative to the glenoid, body frame (1 unit = 100 mm) */
+  headOffset: Vec3;
+  /** Added to the view's arm position at full displacement */
+  extraAbductionDeg: number;
+  extraRotationDeg: number;
+  /** Associated lesions that form during this dislocation and persist after reduction */
+  lesions: LesionDef[];
+}
+
+export const DISLOCATIONS: DislocationType[] = [
+  {
+    kind: "dislocation",
+    id: "anterior",
+    code: "ANT",
+    name: "Anterior (subcoracoid) dislocation",
+    parts: "Glenohumeral dislocation · ~95% of cases",
+    description: "The humeral head is levered forward out of the glenoid and comes to rest below the coracoid process.",
+    displacement: "Head moves anterior, medial and inferior; the arm is held slightly abducted and externally rotated.",
+    bestViews: ["scapular-y", "axillary", "west-point", "ap-internal", "ap"],
+    radiographicSigns: [
+      "Scapular Y: head sits anterior to the centre of the Y, under the coracoid limb",
+      "Axillary: head lies anterior to the glenoid, toward the coracoid",
+      "AP: head displaced medially and inferior to the coracoid",
+      "Hill-Sachs: posterolateral head impaction — best on AP internal rotation and axillary after reduction",
+      "Bony Bankart: anterior-inferior glenoid rim chip — West Point (classic), axillary, Grashey",
+    ],
+    headOffset: [0.2, -0.14, 0.3],
+    extraAbductionDeg: 15,
+    extraRotationDeg: 30,
+    lesions: [
+      {
+        id: "hill-sachs",
+        name: "Hill-Sachs lesion",
+        description: "Impaction dent on the posterolateral head where it struck the anterior glenoid rim.",
+        bestViews: ["ap-internal", "axillary", "west-point"],
+      },
+      {
+        id: "bankart",
+        name: "Bony Bankart lesion",
+        description: "The matching chip: anterior-inferior glenoid rim fragment pulled off with the labrum.",
+        bestViews: ["west-point", "axillary", "grashey"],
+      },
+    ],
+  },
+  {
+    kind: "dislocation",
+    id: "posterior",
+    code: "POST",
+    name: "Posterior dislocation",
+    parts: "Glenohumeral dislocation · ~2–4% (seizures, electric shock)",
+    description: "The head is driven backward behind the glenoid and locked in internal rotation — easily missed on the AP alone.",
+    displacement: "Head moves posterior and slightly medial; the arm is fixed in internal rotation and cannot be externally rotated.",
+    bestViews: ["axillary", "scapular-y", "grashey", "ap"],
+    radiographicSigns: [
+      "Scapular Y: head sits posterior to the centre of the Y, under the acromion limb",
+      "Axillary: head lies posterior to the glenoid; reverse Hill-Sachs (trough) may show",
+      "AP: 'light-bulb' head from fixed internal rotation, rim sign >6 mm",
+      "Grashey: loss of the normal clear joint space (overlap of head and glenoid)",
+    ],
+    headOffset: [0.08, -0.02, -0.32],
+    extraAbductionDeg: 0,
+    extraRotationDeg: -50,
+    lesions: [
+      {
+        id: "reverse-hill-sachs",
+        name: "Reverse Hill-Sachs lesion",
+        description: "McLaughlin lesion: impaction dent on the anteromedial head from the posterior glenoid rim.",
+        bestViews: ["axillary", "ap"],
+      },
+    ],
+  },
+];
+
+export type Injury = FractureType | DislocationType;
+
+export function getInjury(id: string | null): Injury | null {
+  return FRACTURES.find((f) => f.id === id) ?? DISLOCATIONS.find((d) => d.id === id) ?? null;
+}
