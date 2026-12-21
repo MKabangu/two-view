@@ -307,7 +307,7 @@ function Readout({ label, value, testId }: { label: string; value: string; testI
   return (
     <div className="flex flex-col">
       <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">{label}</span>
-      <span data-testid={testId} className="font-mono text-lg font-semibold tabular-nums text-[#38BDF8]">
+      <span data-testid={testId} className="font-mono text-base font-semibold tabular-nums text-[#38BDF8] sm:text-lg">
         {value}
       </span>
     </div>
@@ -336,7 +336,7 @@ function StageHud({
     <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-3 p-4">
       <div
         data-testid="stage-3d-hud"
-        className="pointer-events-auto grid shrink-0 grid-cols-2 gap-x-6 gap-y-2 rounded-xl border border-slate-700/50 bg-slate-950/80 px-4 py-3 shadow-lg backdrop-blur-md"
+        className="pointer-events-auto grid max-w-full shrink-0 grid-cols-[auto_auto] gap-x-4 gap-y-2 rounded-xl border border-slate-700/50 bg-slate-950/80 px-3 py-3 sm:gap-x-6 sm:px-4 shadow-lg backdrop-blur-md"
       >
         <Readout label="Torso rotation" value={torsoLabel(view)} testId="torso-rot-display" />
         <Readout label="CR tilt" value={view.centralRay.tiltDeg === 0 ? "0°" : crLabel(view)} testId="cr-tilt-display" />
