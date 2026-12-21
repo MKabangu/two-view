@@ -1,5 +1,6 @@
 // Typed configuration for the shoulder X-ray view trainer.
 // Every view drives the 3D stage, the simulated radiograph and the positioning guide.
+import type { LesionId } from "@/config/fractures";
 
 export type ViewId = "ap" | "ap-external" | "ap-internal" | "grashey" | "scapular-y" | "axillary" | "west-point" | "zanca";
 
@@ -10,7 +11,7 @@ export interface Landmark {
   name: string;
   description: string;
   /** Only shown when this lesion is active (e.g. Hill-Sachs after anterior dislocation) */
-  injuryOnly?: "hill-sachs" | "bankart" | "reverse-hill-sachs";
+  injuryOnly?: LesionId;
 }
 
 export interface CentralRay {
@@ -52,7 +53,6 @@ export interface ShoulderView {
   commonErrors: string[];
   landmarks: Landmark[];
 }
-
 
 export const SHOULDER_VIEWS: ShoulderView[] = [
   {
@@ -452,7 +452,6 @@ export const LANDMARK_ANCHORS: Record<string, { position: Vec3; attach: "body" |
 };
 
 export const DEFAULT_VIEW_ID: ViewId = "ap";
-
 
 export function beamDirection(view: ShoulderView): Vec3 {
   if (view.beamDirection) return view.beamDirection;

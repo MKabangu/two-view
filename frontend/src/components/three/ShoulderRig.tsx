@@ -3,10 +3,10 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import type { ShoulderView } from "@/config/shoulder";
+import { LANDMARK_ANCHORS, type ShoulderView } from "@/config/shoulder";
 import type { Injury, LesionId } from "@/config/fractures";
 import { FracturedHumerus } from "@/components/three/FracturedHumerus";
-import { REDUCED, damp, deg } from "@/components/three/motion";
+import { damp, deg } from "@/components/three/motion";
 import {
   BANKART_OFFSET,
   DENT_DIRS,
@@ -36,12 +36,9 @@ function DentMarker({ id }: { id: DentId }) {
 
 // BASE_URL is the "base" setting in vite.config.ts, so the model is found on GitHub Pages too.
 const MODEL_URL = `${import.meta.env.BASE_URL}models/shoulder-bp3d.glb`;
-/** Greater tuberosity in the humerus frame (from the BodyParts3D right humerus) — rotation cue */
-const GREATER_TUBEROSITY: [number, number, number] = [-0.25, -0.02, 0.02];
-
 
 type BoneNodes = Record<"humerus" | "scapula" | "clavicle" | "thorax", THREE.Mesh>;
-export type RigVariant = "solid" | "xray";
+type RigVariant = "solid" | "xray";
 
 const XRAY_VERTEX = /* glsl */ `
   varying vec3 vNormal;
@@ -135,7 +132,7 @@ function SoftTissue({ variant }: { variant: RigVariant }) {
 /** Amber rotation cue on the greater tuberosity (solid view only) */
 function TuberosityMarker() {
   return (
-    <mesh position={GREATER_TUBEROSITY}>
+    <mesh position={LANDMARK_ANCHORS["greater-tuberosity"].position}>
       <sphereGeometry args={MARKER_ARGS} />
       <meshStandardMaterial color="#F59E0B" emissive="#F59E0B" emissiveIntensity={0.4} />
     </mesh>
@@ -214,7 +211,6 @@ export function ShoulderRig({ view, variant = "solid", children, humerusChildren
           geometry={nodes.humerus.geometry}
           fracture={injury?.kind === "fracture" ? injury : null}
           displacement={displacement}
-          reducedMotion={REDUCED}
           renderMaterial={(moving) => <BoneMaterial variant={variant} fractured={(moving || injury?.kind === "dislocation") && displacement > 0} />}
         />
         {variant === "solid" && <TuberosityMarker />}

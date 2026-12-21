@@ -31,16 +31,13 @@ function decorateRadiograph(ctx: CanvasRenderingContext2D, w: number, h: number,
   ctx.fillText("Simulated. For educational use only", w - unit * 3, h - unit * 5);
 }
 
-/** Stable default so an omitted prop never creates a fresh array per render */
-const NO_LESIONS: LesionId[] = [];
-
 interface Props {
   view: ShoulderView;
-  injury?: Injury | null;
+  injury: Injury | null;
   /** 0 = anatomic, 1 = fully displaced */
-  displacement?: number;
-  /** Active lesions — reveals their injury-only landmarks */
-  lesions?: LesionId[];
+  displacement: number;
+  /** Active lesions. Each one reveals its injury-only landmark. */
+  lesions: LesionId[];
 }
 
 function RadiographToolbar({
@@ -86,12 +83,12 @@ function RadiographToolbar({
   );
 }
 
-function LandmarkDetail({ landmark: selected }: { landmark: Landmark | null }) {
+function LandmarkDetail({ landmark }: { landmark: Landmark | null }) {
   return (
     <AnimatePresence>
-      {selected && (
+      {landmark && (
         <motion.div
-          key={selected.id}
+          key={landmark.id}
           data-testid="landmark-detail"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -99,8 +96,8 @@ function LandmarkDetail({ landmark: selected }: { landmark: Landmark | null }) {
           transition={{ duration: 0.2 }}
           className="absolute inset-x-1 bottom-1 z-20 rounded-[calc(var(--radius-panel)-5px)] border border-amber-500/40 bg-slate-950/85 p-3 backdrop-blur-md"
         >
-          <p data-testid="landmark-detail-name" className="font-heading text-sm font-bold text-amber-300">{selected.name}</p>
-          <p data-testid="landmark-detail-description" className="text-xs leading-relaxed text-slate-300">{selected.description}</p>
+          <p data-testid="landmark-detail-name" className="font-heading text-sm font-bold text-amber-300">{landmark.name}</p>
+          <p data-testid="landmark-detail-description" className="text-xs leading-relaxed text-slate-300">{landmark.description}</p>
         </motion.div>
       )}
     </AnimatePresence>
@@ -146,35 +143,35 @@ function LandmarkChips({
     <div className="grid">
       <ChipSpacer />
       <div className="col-start-1 row-start-1 flex flex-wrap content-start gap-1.5" data-testid="landmark-chip-list">
-      {landmarks.map((l) => {
-        const on = showPins && !hidden.has(l.id);
-        return (
-          <button
-            key={l.id}
-            data-testid={`landmark-chip-${l.id}`}
-            aria-pressed={on}
-            disabled={!showPins}
-            onClick={() => onToggle(l.id)}
-            className={cn(
-              CHIP,
-              "transition-[color,background-color,border-color] duration-150 active:scale-[0.98] disabled:opacity-40",
-              on
-                ? "border-cyan-500/50 bg-cyan-500/10 text-[#38BDF8]"
-                : "border-slate-700 bg-transparent text-slate-400 hover:text-slate-200",
-            )}
-          >
-            {l.name}
-          </button>
-        );
-      })}
+        {landmarks.map((l) => {
+          const on = showPins && !hidden.has(l.id);
+          return (
+            <button
+              key={l.id}
+              data-testid={`landmark-chip-${l.id}`}
+              aria-pressed={on}
+              disabled={!showPins}
+              onClick={() => onToggle(l.id)}
+              className={cn(
+                CHIP,
+                "transition-[color,background-color,border-color] duration-150 active:scale-[0.98] disabled:opacity-40",
+                on
+                  ? "border-cyan-500/50 bg-cyan-500/10 text-[#38BDF8]"
+                  : "border-slate-700 bg-transparent text-slate-400 hover:text-slate-200",
+              )}
+            >
+              {l.name}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
 }
 
-export default function RadiographStage({ view, injury = null, displacement = 0, lesions = NO_LESIONS }: Props) {
+export default function RadiographStage({ view, injury, displacement, lesions }: Props) {
   const [showPins, setShowPins] = useState(true);
-  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inverted, setInverted] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
@@ -182,11 +179,13 @@ export default function RadiographStage({ view, injury = null, displacement = 0,
   const snapshot = useRef<SnapshotTarget | null>(null);
   const selected = view.landmarks.find((l) => l.id === selectedId) ?? null;
 
+  const techniqueLabel = `${view.label.toUpperCase()} · CR ${view.centralRay.tiltDeg}° · SID 100 cm`;
+
   // Clean diagnostic image: same contrast/invert/mirror as on screen, with R marker + technique label, no pins/grid
   const copy = () => {
     const target = snapshot.current;
     if (!target) return;
-    const label = `${view.label.toUpperCase()} · CR ${view.centralRay.tiltDeg}° · SID 100 cm${injury ? ` · ${injury.code}` : ""}`;
+    const label = `${techniqueLabel}${injury ? ` · ${injury.code}` : ""}`;
     void copyPngToClipboard(
       () =>
         renderSnapshot(target, {
@@ -245,6 +244,7 @@ export default function RadiographStage({ view, injury = null, displacement = 0,
             view={view}
             injury={injury}
             displacement={displacement}
+            lesions={lesions}
             landmarks={visible}
             selectedId={selectedId}
             onSelect={setSelectedId}
@@ -256,7 +256,7 @@ export default function RadiographStage({ view, injury = null, displacement = 0,
           )}
           <span className="pointer-events-none absolute left-4 top-3 font-mono text-lg font-bold text-slate-50">R</span>
           <span data-testid="xray-technique-label" className="pointer-events-none absolute bottom-3 right-4 font-mono text-[10px] text-slate-400">
-            {view.label.toUpperCase()} · CR {view.centralRay.tiltDeg}° · SID 100 cm
+            {techniqueLabel}
           </span>
         </div>
 

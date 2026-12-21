@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { FractureCut, FractureType, FragmentId, FragmentMotion } from "@/config/fractures";
+import { splitGeometry } from "@/components/three/geometry";
+import { damp, deg } from "@/components/three/motion";
 
 const FRAGMENTS: FragmentId[] = ["head", "headSplit", "gt", "lt", "metaphysis", "wedge", "shaft"];
 const SURGICAL_NECK_Y = -0.25;
@@ -13,8 +15,8 @@ const HEAD_SPLIT_D = 0.02;
 
 /** Standard cut: anatomical- and surgical-neck planes */
 function classifyStandard(p: THREE.Vector3): FragmentId {
-  if (p.dot(ANAT_NECK_NORMAL) > ANAT_NECK_D && p.y > SURGICAL_NECK_Y) return p.dot(HEAD_SPLIT_NORMAL) > HEAD_SPLIT_D ? "headSplit" : "head";
   if (p.y <= SURGICAL_NECK_Y) return "shaft";
+  if (p.dot(ANAT_NECK_NORMAL) > ANAT_NECK_D) return p.dot(HEAD_SPLIT_NORMAL) > HEAD_SPLIT_D ? "headSplit" : "head";
   if (p.x < -0.1) return "gt";
   if (p.z > 0.1) return "lt";
   return "metaphysis";
@@ -33,17 +35,10 @@ function classifyWedge(p: THREE.Vector3): FragmentId {
   return p.y > -0.27 - 1.5 * fromLateral ? "wedge" : "shaft";
 }
 
-const CLASSIFIERS: Record<FractureCut, (p: THREE.Vector3) => FragmentId> = {
-  standard: classifyStandard,
-  vertical: classifyVertical,
-  wedge: classifyWedge,
-};
-
 /** Copy the bone, splitting the triangles a cut passes through into smaller ones.
  * The shaft has long thin triangles, so without this its broken edges look like shards.
  */
-function refineAlongCut(geometry: THREE.BufferGeometry, cut: FractureCut): THREE.BufferGeometry {
-  const classify = CLASSIFIERS[cut];
+function refineAlongCut(geometry: THREE.BufferGeometry, classify: (p: THREE.Vector3) => FragmentId): THREE.BufferGeometry {
   const pos: number[] = Array.from(geometry.getAttribute("position").array);
   const nor: number[] = Array.from(geometry.getAttribute("normal").array);
   const triangles: number[] = [];
@@ -80,43 +75,17 @@ function refineAlongCut(geometry: THREE.BufferGeometry, cut: FractureCut): THREE
   return out;
 }
 
-/** Split one indexed geometry into per-fragment geometries that share the vertex buffers */
-function splitHumerus(geometry: THREE.BufferGeometry, cut: FractureCut): Record<FragmentId, THREE.BufferGeometry> {
-  const classify = CLASSIFIERS[cut];
-  const pos = geometry.getAttribute("position");
-  const index = geometry.getIndex();
-  const buckets: Record<FragmentId, number[]> = { head: [], headSplit: [], gt: [], lt: [], metaphysis: [], wedge: [], shaft: [] };
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const c = new THREE.Vector3();
-  const count = index ? index.count : pos.count;
-  for (let i = 0; i < count; i += 3) {
-    const [i0, i1, i2] = index ? [index.getX(i), index.getX(i + 1), index.getX(i + 2)] : [i, i + 1, i + 2];
-    a.fromBufferAttribute(pos, i0);
-    b.fromBufferAttribute(pos, i1);
-    c.fromBufferAttribute(pos, i2);
-    buckets[classify(a.add(b).add(c).divideScalar(3))].push(i0, i1, i2);
-  }
-  const out = {} as Record<FragmentId, THREE.BufferGeometry>;
-  for (const f of FRAGMENTS) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", pos);
-    g.setAttribute("normal", geometry.getAttribute("normal"));
-    g.setIndex(buckets[f]);
-    out[f] = g;
-  }
-  return out;
-}
-
 const splitCache = new WeakMap<THREE.BufferGeometry, Record<FractureCut, Record<FragmentId, THREE.BufferGeometry>>>();
+
+/** The bone's pieces for one cut, worked out once and shared by both canvases */
 function getFragments(geometry: THREE.BufferGeometry, cut: FractureCut) {
   let cuts = splitCache.get(geometry);
   if (!cuts) {
     // Build every cut on first load. The refined cuts are copies, and a dislocation later dents the original bone.
     cuts = {
-      standard: splitHumerus(geometry, "standard"),
-      vertical: splitHumerus(refineAlongCut(geometry, "vertical"), "vertical"),
-      wedge: splitHumerus(refineAlongCut(geometry, "wedge"), "wedge"),
+      standard: splitGeometry(geometry, FRAGMENTS, classifyStandard),
+      vertical: splitGeometry(refineAlongCut(geometry, classifyVertical), FRAGMENTS, classifyVertical),
+      wedge: splitGeometry(refineAlongCut(geometry, classifyWedge), FRAGMENTS, classifyWedge),
     };
     splitCache.set(geometry, cuts);
   }
@@ -135,8 +104,10 @@ interface Props {
   displacement: number;
   /** Material factory so the solid and X-ray rigs can reuse this component; `moving` tints displaced fragments */
   renderMaterial: (moving: boolean) => ReactNode;
-  reducedMotion: boolean;
 }
+
+/** Fragments drift a little slower than the rest of the scene */
+const FRAGMENT_LAMBDA = 3;
 
 const scratch = new THREE.Vector3();
 
@@ -150,14 +121,14 @@ function poseFragment(g: THREE.Group, m: FragmentMotion | undefined, k: number, 
   const [px, py, pz] = m.pivot;
   const [ox, oy, oz] = m.offset;
   const [rx, ry, rz] = m.rotationDeg;
-  euler.set(THREE.MathUtils.degToRad(rx) * k, THREE.MathUtils.degToRad(ry) * k, THREE.MathUtils.degToRad(rz) * k);
+  euler.set(deg(rx) * k, deg(ry) * k, deg(rz) * k);
   g.rotation.copy(euler);
   scratch.set(-px, -py, -pz).applyEuler(euler);
   g.position.set(scratch.x + px + ox * k, scratch.y + py + oy * k, scratch.z + pz + oz * k);
 }
 
 /** Humerus rendered as fragments that animate between anatomic (t = 0) and displaced (t = 1) positions */
-export function FracturedHumerus({ geometry, fracture, displacement, renderMaterial, reducedMotion }: Props) {
+export function FracturedHumerus({ geometry, fracture, displacement, renderMaterial }: Props) {
   const cut = fracture?.cut ?? "standard";
   const parts = useMemo(() => getFragments(geometry, cut), [geometry, cut]);
   const t = useRef(0);
@@ -170,8 +141,7 @@ export function FracturedHumerus({ geometry, fracture, displacement, renderMater
   }, [fracture]);
 
   useFrame((_, dt) => {
-    const target = fracture ? displacement : 0;
-    t.current = reducedMotion ? target : THREE.MathUtils.damp(t.current, target, 3, dt);
+    t.current = damp(t.current, fracture ? displacement : 0, dt, FRAGMENT_LAMBDA);
     // damping already eases; blend maps 1:1 to the displacement slider
     for (const f of FRAGMENTS) {
       const g = groups.current[f];

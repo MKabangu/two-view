@@ -3,7 +3,7 @@
 Educational, frontend-only shoulder X-ray positioning trainer (no backend features, no auth, no persistence).
 
 ## Data
-- `frontend/src/config/shoulder.ts` — typed `ShoulderView[]` for `ap`, `grashey`, `zanca`: torso rotation, humeral abduction/rotation, central ray (tilt, direction, entry point), 3D CR target, patient setup, purpose, indications, criteria, errors, landmarks (SVG x/y), SVG diagram shapes.
+- `frontend/src/config/shoulder.ts` — typed `ShoulderView[]` for the 8 views: torso rotation, humeral abduction/rotation, central ray (tilt, direction, entry point), 3D CR target, patient setup, purpose, indications, criteria, errors, landmarks (pin positions are in `LANDMARK_ANCHORS`).
 
 ## UI (single page `/`)
 - Sticky header: "For educational use only" banner (`educational-banner`) + Position dropdown (`view-select`, options `view-option-<id>`; ids ap, ap-external, ap-internal, grashey, scapular-y, axillary, west-point, zanca — from radiography101.org). Views can set beamDirection / detectorNormal / imageUp / imageMirror (Scapular Y = PA, mirrored; Axillary = beam from inferolateral, 90° abduction).
@@ -25,7 +25,7 @@ LEFT column (sticky) is the simulated radiograph (`radiograph-stage`, schematic 
 `DislocationType.lesions` (LesionId: hill-sachs, bankart, reverse-hill-sachs) in `config/fractures.ts`; Trainer keeps `disabledLesions` (all on by default) → `lesions` prop to Stage3D / RadiographStage / ShoulderRig. `components/three/lesions.ts`:
 - `useLesionAmount` ratchets 0..1 with peak dislocation and persists after reduction (resets on lesion/injury change).
 - `useHumeralDent` writes a cup-shaped dent into the shared humerus buffer (solid rig only; X-ray canvas sees it): Hill-Sachs posterolateral-superior (anterior dislocation), reverse Hill-Sachs anteromedial (posterior dislocation). Amber ring marker in solid 3D.
-- `splitBankart` splits the scapula into rest + anterior-inferior glenoid rim chip (~107 tris around (0.2,-0.14,-0.02)); chip translates by BANKART_OFFSET × amount in both canvases (amber in 3D).
+- `splitBankart` (via `splitGeometry` in `three/geometry.ts`, also used for the humerus) splits the scapula into rest + anterior-inferior glenoid rim chip (~107 tris around (0.2,-0.14,-0.02)); chip translates by BANKART_OFFSET × amount in both canvases (amber in 3D).
 UI: `lesion-panel`, `lesion-checkbox-<id>`, `lesion-view-<id>-<viewId>`. Landmarks with `injuryOnly: <LesionId>` (hill-sachs on AP Internal + Axillary; bankart on Axillary + Grashey; reverse-hill-sachs on Axillary + AP Neutral "trough line") show as pins/chips.
 
 ## West Point view
@@ -36,3 +36,6 @@ UI: `lesion-panel`, `lesion-checkbox-<id>`, `lesion-view-<id>-<viewId>`. Landmar
 
 ## Lying down (3D stage only)
 `ShoulderView.recumbent` (`supine` for Axillary, `prone` for West Point) makes `Room` in Stage3DPositioning.tsx turn the patient, tube and detector together onto a table. View geometry in `config/shoulder.ts` stays in the upright patient frame, so the simulated X-ray is unaffected.
+
+## Drawing only when needed
+Both canvases draw every frame while something moves, then switch to `frameloop="demand"` about 5 seconds after the last change (`useDrawWhileMoving` in `three/motion.ts`, `StillWatcher` inside each canvas). Anything new that starts an animation must be added to the `change` object in Stage3DPositioning.tsx and SimulatedRadiograph.tsx, or it can stay frozen.

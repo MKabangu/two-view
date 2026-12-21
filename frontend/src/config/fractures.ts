@@ -16,20 +16,24 @@ export interface FragmentMotion {
   pivot: Vec3;
 }
 
-export interface FractureType {
-  kind: "fracture";
+/** What every injury has: its labels and teaching text */
+interface InjuryInfo {
   id: string;
-  /** AO/OTA subgroup code */
+  /** AO/OTA subgroup code, or a short tag for a dislocation */
   code: string;
   /** Label shown as the card title */
   name: string;
-  /** Shorter label for the button */
-  shortName: string;
   parts: string;
   description: string;
   displacement: string;
   bestViews: ViewId[];
   radiographicSigns: string[];
+}
+
+export interface FractureType extends InjuryInfo {
+  kind: "fracture";
+  /** Shorter label for the button */
+  shortName: string;
   /** Leave out for the standard cut */
   cut?: FractureCut;
   motions: Partial<Record<FragmentId, FragmentMotion>>;
@@ -256,23 +260,15 @@ export const FRACTURES: FractureType[] = [
 
 export type LesionId = "hill-sachs" | "bankart" | "reverse-hill-sachs";
 
-export interface LesionDef {
+interface LesionDef {
   id: LesionId;
   name: string;
   description: string;
   bestViews: ViewId[];
 }
 
-export interface DislocationType {
+export interface DislocationType extends InjuryInfo {
   kind: "dislocation";
-  id: string;
-  code: string;
-  name: string;
-  parts: string;
-  description: string;
-  displacement: string;
-  bestViews: ViewId[];
-  radiographicSigns: string[];
   /** Where the humeral head ends up relative to the glenoid, body frame (1 unit = 100 mm) */
   headOffset: Vec3;
   /** Added to the view's arm position at full displacement */

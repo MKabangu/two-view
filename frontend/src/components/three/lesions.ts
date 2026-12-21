@@ -2,6 +2,7 @@ import { useEffect, useRef, type MutableRefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { LesionId } from "@/config/fractures";
+import { splitGeometry } from "@/components/three/geometry";
 
 /** Humeral-head impaction directions (humerus frame): glenoid rim strikes the head during dislocation */
 export const DENT_DIRS: Partial<Record<LesionId, THREE.Vector3>> = {
@@ -18,7 +19,7 @@ const DEPTH = 0.08;
 const HEAD_RADIUS_LIMIT = 0.3;
 
 /** Anterior-inferior glenoid rim (body frame) and where the Bankart fragment is pulled (anterior, inferior, medial) */
-export const BANKART_CENTER = new THREE.Vector3(0.2, -0.14, -0.02);
+const BANKART_CENTER = new THREE.Vector3(0.2, -0.14, -0.02);
 const BANKART_RADIUS = 0.05;
 export const BANKART_OFFSET = new THREE.Vector3(0.03, -0.07, 0.08);
 
@@ -94,36 +95,14 @@ export function useHumeralDent(
   });
 }
 
-const bankartCache = new WeakMap<THREE.BufferGeometry, { rest: THREE.BufferGeometry; rim: THREE.BufferGeometry }>();
+const bankartCache = new WeakMap<THREE.BufferGeometry, Record<"rest" | "rim", THREE.BufferGeometry>>();
 
-/** Split the scapula into the main bone and the anterior-inferior glenoid rim fragment (shared buffers) */
+/** Split the scapula into the main bone and the anterior-inferior glenoid rim fragment, once per model */
 export function splitBankart(geometry: THREE.BufferGeometry) {
-  const cached = bankartCache.get(geometry);
-  if (cached) return cached;
-  const pos = geometry.getAttribute("position");
-  const index = geometry.getIndex();
-  const rest: number[] = [];
-  const rim: number[] = [];
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const c = new THREE.Vector3();
-  const count = index ? index.count : pos.count;
-  for (let i = 0; i < count; i += 3) {
-    const [i0, i1, i2] = index ? [index.getX(i), index.getX(i + 1), index.getX(i + 2)] : [i, i + 1, i + 2];
-    a.fromBufferAttribute(pos, i0);
-    b.fromBufferAttribute(pos, i1);
-    c.fromBufferAttribute(pos, i2);
-    const centroid = a.add(b).add(c).divideScalar(3);
-    (centroid.distanceTo(BANKART_CENTER) < BANKART_RADIUS ? rim : rest).push(i0, i1, i2);
+  let parts = bankartCache.get(geometry);
+  if (!parts) {
+    parts = splitGeometry(geometry, ["rest", "rim"], (p) => (p.distanceTo(BANKART_CENTER) < BANKART_RADIUS ? "rim" : "rest"));
+    bankartCache.set(geometry, parts);
   }
-  const make = (idx: number[]) => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", pos);
-    g.setAttribute("normal", geometry.getAttribute("normal"));
-    g.setIndex(idx);
-    return g;
-  };
-  const out = { rest: make(rest), rim: make(rim) };
-  bankartCache.set(geometry, out);
-  return out;
+  return parts;
 }

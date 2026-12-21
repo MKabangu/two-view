@@ -2,7 +2,8 @@ import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject, 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Edges, Grid, Line, OrbitControls } from "@react-three/drei";
 import { ShoulderRig } from "@/components/three/ShoulderRig";
-import { LAMBDA, REDUCED, damp } from "@/components/three/motion";
+import { StillWatcher } from "@/components/three/StillWatcher";
+import { damp, deg, ease, useDrawWhileMoving } from "@/components/three/motion";
 import * as THREE from "three";
 import { ClipboardCopy, Crosshair, RotateCcw } from "lucide-react";
 import { copyPngToClipboard, renderSnapshot, type SnapshotTarget } from "@/lib/snapshot";
@@ -10,9 +11,6 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import type { Injury, LesionId } from "@/config/fractures";
 import { beamDirection, crLabel, detectorNormal, imageUp, torsoLabel, type ShoulderView, type Vec3 } from "@/config/shoulder";
-
-/** Stable default so an omitted prop never creates a fresh array per render */
-const NO_LESIONS: LesionId[] = [];
 
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const DETECTOR_DISTANCE = 1.1;
@@ -26,13 +24,10 @@ function useAimedGroup(target: () => THREE.Vector3, direction: () => THREE.Vecto
     const t = target();
     g.position.set(damp(g.position.x, t.x, dt), damp(g.position.y, t.y, dt), damp(g.position.z, t.z, dt));
     q.setFromUnitVectors(Z_AXIS, direction());
-    g.quaternion.slerp(q, REDUCED ? 1 : 1 - Math.exp(-LAMBDA * dt));
+    g.quaternion.slerp(q, ease(dt));
   });
   return ref;
 }
-
-
-
 
 // Static geometry/transform props, hoisted so re-renders pass the same references
 const TUBE_POS: Vec3 = [0, 0, 5.5];
@@ -118,14 +113,13 @@ function Detector({ view }: { view: ShoulderView }) {
   );
 }
 
-const DEG = THREE.MathUtils.DEG2RAD;
 /** How the whole setup is turned in the room. Order YXZ: lie down first, then swing around the vertical. */
 const ROOM_ROTATION = {
   upright: new THREE.Quaternion(),
   // On the back, head away from the viewer, turned a little so the tube stays in frame
-  supine: new THREE.Quaternion().setFromEuler(new THREE.Euler(-90 * DEG, 25 * DEG, 0, "YXZ")),
+  supine: new THREE.Quaternion().setFromEuler(new THREE.Euler(deg(-90), deg(25), 0, "YXZ")),
   // Face down, turned so the right shoulder faces the viewer
-  prone: new THREE.Quaternion().setFromEuler(new THREE.Euler(90 * DEG, 125 * DEG, 0, "YXZ")),
+  prone: new THREE.Quaternion().setFromEuler(new THREE.Euler(deg(90), deg(125), 0, "YXZ")),
 };
 const roomRotation = (view: ShoulderView): THREE.Quaternion => ROOM_ROTATION[view.recumbent ?? "upright"];
 
@@ -155,7 +149,7 @@ function Room({ view, children }: { view: ShoulderView; children: ReactNode }) {
   const ref = useRef<THREE.Group>(null!);
   useFrame((_, dt) => {
     const room = ref.current;
-    room.quaternion.slerp(roomRotation(view), REDUCED ? 1 : 1 - Math.exp(-LAMBDA * dt));
+    room.quaternion.slerp(roomRotation(view), ease(dt));
     room.position.y = damp(room.position.y, roomHeight(view), dt);
   });
   return (
@@ -257,7 +251,7 @@ function CameraRig({
     const g = goal.current;
     if (g) {
       const controls = c as unknown as ControlsLike | null;
-      const t = REDUCED ? 1 : 1 - Math.exp(-LAMBDA * dt);
+      const t = ease(dt);
       camera.position.lerp(g.position, t);
       controls?.target.lerp(g.target, t);
       controls?.update();
@@ -282,9 +276,15 @@ interface SceneProps {
 
 function StageScene({ view, injury, displacement, lesions, beamsEye, resetToken, snapshotRef }: SceneProps) {
   const cameraGoal = useRef<CameraPose | null>(null);
+  const change = useMemo(
+    () => ({ view, injury, displacement, lesions, beamsEye, resetToken }),
+    [view, injury, displacement, lesions, beamsEye, resetToken],
+  );
+  const { frameloop, onStill } = useDrawWhileMoving(change);
   return (
     <div className="absolute inset-0" data-testid="stage-3d-canvas">
       <Canvas
+        frameloop={frameloop}
         camera={VIEWER_CAMERA}
         dpr={DPR}
         onCreated={({ gl, scene, camera: cam }) => {
@@ -297,6 +297,7 @@ function StageScene({ view, injury, displacement, lesions, beamsEye, resetToken,
         <Room view={view}>
           <Suspense fallback={null}>
             <ShoulderRig view={view} injury={injury} displacement={displacement} lesions={lesions} />
+            <StillWatcher change={change} onStill={onStill} />
           </Suspense>
           <XrayBeam view={view} />
           <Detector view={view} />
@@ -331,10 +332,13 @@ function Readout({ label, value, testId }: { label: string; value: string; testI
   );
 }
 
-function armRotationLabel(deg: number): string {
-  if (deg === 0) return "Neutral";
-  return `${Math.abs(deg)}° ${deg > 0 ? "ext" : "int"}`;
+function armRotationLabel(degrees: number): string {
+  if (degrees === 0) return "Neutral";
+  return `${Math.abs(degrees)}° ${degrees > 0 ? "ext" : "int"}`;
 }
+
+/** Glassy look for the buttons that float over the 3D scene */
+const STAGE_BUTTON = "border-slate-700 bg-slate-950/80 backdrop-blur-md transition-transform hover:bg-[#1E293B] active:scale-[0.98]";
 
 function StageHud({
   view,
@@ -379,7 +383,7 @@ function StageHud({
           variant="outline"
           size="sm"
           onClick={onReset}
-          className="border-slate-700 bg-slate-950/80 backdrop-blur-md transition-transform hover:bg-[#1E293B] active:scale-[0.98]"
+          className={STAGE_BUTTON}
         >
           <RotateCcw className="size-3.5" /> Reset View
         </Button>
@@ -388,7 +392,7 @@ function StageHud({
           variant="outline"
           size="sm"
           onClick={onCopy}
-          className="border-slate-700 bg-slate-950/80 backdrop-blur-md transition-transform hover:bg-[#1E293B] active:scale-[0.98]"
+          className={STAGE_BUTTON}
         >
           <ClipboardCopy className="size-3.5" /> Copy PNG
         </Button>
@@ -448,13 +452,13 @@ function StageLegend({ beamsEye }: { beamsEye: boolean }) {
 
 interface StageProps {
   view: ShoulderView;
-  injury?: Injury | null;
+  injury: Injury | null;
   /** 0 = anatomic, 1 = fully displaced */
-  displacement?: number;
-  lesions?: LesionId[];
+  displacement: number;
+  lesions: LesionId[];
 }
 
-export default function Stage3DPositioning({ view, injury = null, displacement = 0, lesions = NO_LESIONS }: StageProps) {
+export default function Stage3DPositioning({ view, injury, displacement, lesions }: StageProps) {
   const [resetToken, setResetToken] = useState(0);
   const [beamsEye, setBeamsEye] = useState(false);
   const snapshot = useRef<SnapshotTarget | null>(null);
