@@ -9,7 +9,7 @@ import { copyPngToClipboard, renderSnapshot, type SnapshotTarget } from "@/lib/s
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import type { Injury, LesionId } from "@/config/fractures";
-import { beamDirection, crLabel, detectorNormal, torsoLabel, type ShoulderView, type Vec3 } from "@/config/shoulder";
+import { beamDirection, crLabel, detectorNormal, imageUp, torsoLabel, type ShoulderView, type Vec3 } from "@/config/shoulder";
 
 /** Stable default so an omitted prop never creates a fresh array per render */
 const NO_LESIONS: LesionId[] = [];
@@ -195,6 +195,17 @@ function beamsEyePose(view: ShoulderView): CameraPose {
   return { target, position: target.clone().addScaledVector(direction, BEV_DISTANCE) };
 }
 
+/** How far to tilt the Beam's-Eye camera so its "up" matches the simulated X-ray (180° for West Point, else 0) */
+function beamsEyeRoll(view: ShoulderView): number {
+  const room = roomRotation(view);
+  const direction = new THREE.Vector3(...beamDirection(view)).normalize().applyQuaternion(room);
+  const imageTop = new THREE.Vector3(...imageUp(view)).applyQuaternion(room);
+  // The camera's own right and up when it is held level
+  const right = new THREE.Vector3(0, 1, 0).cross(direction).normalize();
+  const up = direction.clone().cross(right);
+  return Math.atan2(-imageTop.dot(right), imageTop.dot(up));
+}
+
 /** Moves the camera only for Beam's-Eye and Reset. Changing the X-ray view leaves it alone. */
 function CameraRig({
   view,
@@ -210,6 +221,8 @@ function CameraRig({
 }) {
   const get = useThree((s) => s.get);
   const beforeBeamsEye = useRef<CameraPose | null>(null);
+  const roll = useRef(0);
+  const rollGoal = useMemo(() => (beamsEye ? beamsEyeRoll(view) : 0), [beamsEye, view]);
 
   // Entering Beam's-Eye remembers the user's own standpoint; leaving it goes back there
   useEffect(() => {
@@ -242,13 +255,17 @@ function CameraRig({
 
   useFrame(({ camera, controls: c }, dt) => {
     const g = goal.current;
-    if (!g) return;
-    const controls = c as unknown as ControlsLike | null;
-    const t = REDUCED ? 1 : 1 - Math.exp(-LAMBDA * dt);
-    camera.position.lerp(g.position, t);
-    controls?.target.lerp(g.target, t);
-    controls?.update();
-    if (camera.position.distanceTo(g.position) < 0.01) goal.current = null;
+    if (g) {
+      const controls = c as unknown as ControlsLike | null;
+      const t = REDUCED ? 1 : 1 - Math.exp(-LAMBDA * dt);
+      camera.position.lerp(g.position, t);
+      controls?.target.lerp(g.target, t);
+      controls?.update();
+      if (camera.position.distanceTo(g.position) < 0.01) goal.current = null;
+    }
+    // The orbit controls level the camera every frame, so the tilt is added back after them
+    roll.current = damp(roll.current, rollGoal, dt);
+    if (Math.abs(roll.current) > 0.001) camera.rotateZ(roll.current);
   });
   return null;
 }
