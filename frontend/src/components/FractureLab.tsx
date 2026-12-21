@@ -94,26 +94,29 @@ function InjuryOptions({ selectedId, onSelect }: { selectedId: string | null; on
   return (
     <div className="space-y-2">
       {OPTION_GROUPS.map(({ group, options }) => (
-        <div key={group} className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label={group}>
+        // The label has its own column, so buttons that wrap line up with the row above. On phones it sits on top.
+        <div key={group} className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline" role="radiogroup" aria-label={group}>
           <span className="w-24 shrink-0 font-mono text-[10px] uppercase tracking-wider text-slate-500">{group}</span>
-          {options.map((o) => {
-            const on = o.id === selectedId;
-            return (
-              <button
-                key={o.id ?? "normal"}
-                role="radio"
-                aria-checked={on}
-                data-testid={`fracture-option-${o.id ?? "normal"}`}
-                onClick={() => onSelect(o.id)}
-                className={cn(
-                  "rounded-full border px-2.5 py-1 font-mono text-[11px] transition-[color,background-color,border-color] duration-150 active:scale-[0.98]",
-                  on ? "border-amber-500/60 bg-amber-500/10 text-amber-300" : "border-slate-700 text-slate-400 hover:text-slate-200",
-                )}
-              >
-                {o.label}
-              </button>
-            );
-          })}
+          <div className="flex min-w-0 flex-wrap gap-1.5">
+            {options.map((o) => {
+              const on = o.id === selectedId;
+              return (
+                <button
+                  key={o.id ?? "normal"}
+                  role="radio"
+                  aria-checked={on}
+                  data-testid={`fracture-option-${o.id ?? "normal"}`}
+                  onClick={() => onSelect(o.id)}
+                  className={cn(
+                    "rounded-full border px-2.5 py-1 font-mono text-[11px] transition-[color,background-color,border-color] duration-150 active:scale-[0.98]",
+                    on ? "border-amber-500/60 bg-amber-500/10 text-amber-300" : "border-slate-700 text-slate-400 hover:text-slate-200",
+                  )}
+                >
+                  {o.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       ))}
     </div>
