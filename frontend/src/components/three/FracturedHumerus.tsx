@@ -3,14 +3,17 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { FractureType, FragmentId, FragmentMotion } from "@/config/fractures";
 
-const FRAGMENTS: FragmentId[] = ["head", "gt", "lt", "metaphysis", "shaft"];
+const FRAGMENTS: FragmentId[] = ["head", "headSplit", "gt", "lt", "metaphysis", "shaft"];
 const SURGICAL_NECK_Y = -0.25;
 const ANAT_NECK_NORMAL = new THREE.Vector3(0.707, 0.707, 0);
 const ANAT_NECK_D = -0.035;
+// Cuts the head into an upper piece ("head") and a lower medial piece ("headSplit")
+const HEAD_SPLIT_NORMAL = new THREE.Vector3(0.707, -0.707, 0);
+const HEAD_SPLIT_D = 0.02;
 
 /** Classify a point (humerus frame) into a fragment using the anatomical- and surgical-neck planes */
 function classify(p: THREE.Vector3): FragmentId {
-  if (p.dot(ANAT_NECK_NORMAL) > ANAT_NECK_D && p.y > SURGICAL_NECK_Y) return "head";
+  if (p.dot(ANAT_NECK_NORMAL) > ANAT_NECK_D && p.y > SURGICAL_NECK_Y) return p.dot(HEAD_SPLIT_NORMAL) > HEAD_SPLIT_D ? "headSplit" : "head";
   if (p.y <= SURGICAL_NECK_Y) return "shaft";
   if (p.x < -0.1) return "gt";
   if (p.z > 0.1) return "lt";
@@ -21,7 +24,7 @@ function classify(p: THREE.Vector3): FragmentId {
 function splitHumerus(geometry: THREE.BufferGeometry): Record<FragmentId, THREE.BufferGeometry> {
   const pos = geometry.getAttribute("position");
   const index = geometry.getIndex();
-  const buckets: Record<FragmentId, number[]> = { head: [], gt: [], lt: [], metaphysis: [], shaft: [] };
+  const buckets: Record<FragmentId, number[]> = { head: [], headSplit: [], gt: [], lt: [], metaphysis: [], shaft: [] };
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const c = new THREE.Vector3();
@@ -52,6 +55,11 @@ function getFragments(geometry: THREE.BufferGeometry) {
     splitCache.set(geometry, parts);
   }
   return parts;
+}
+
+/** The two head pieces move as one unless the fracture splits the head */
+function motionFor(fracture: FractureType | null, f: FragmentId): FragmentMotion | undefined {
+  return fracture?.motions[f] ?? (f === "headSplit" ? fracture?.motions.head : undefined);
 }
 
 interface Props {
@@ -100,7 +108,7 @@ export function FracturedHumerus({ geometry, fracture, displacement, renderMater
     // damping already eases; blend maps 1:1 to the displacement slider
     for (const f of FRAGMENTS) {
       const g = groups.current[f];
-      if (g) poseFragment(g, fracture?.motions[f], t.current, euler);
+      if (g) poseFragment(g, motionFor(fracture, f), t.current, euler);
     }
   });
 
@@ -113,7 +121,7 @@ export function FracturedHumerus({ geometry, fracture, displacement, renderMater
             groups.current[f] = g;
           }}
         >
-          <mesh geometry={parts[f]}>{renderMaterial(!!fracture?.motions[f])}</mesh>
+          <mesh geometry={parts[f]}>{renderMaterial(!!motionFor(fracture, f))}</mesh>
         </group>
       ))}
     </>

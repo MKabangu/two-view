@@ -2,7 +2,7 @@
 import type { Vec3, ViewId } from "@/config/shoulder";
 
 /** Humerus pieces produced by splitting the BodyParts3D mesh along the anatomical and surgical neck planes */
-export type FragmentId = "head" | "gt" | "lt" | "metaphysis" | "shaft";
+export type FragmentId = "head" | "headSplit" | "gt" | "lt" | "metaphysis" | "shaft";
 
 export interface FragmentMotion {
   /** Translation when fully displaced (humerus frame, 1 unit = 100 mm) */
@@ -45,6 +45,8 @@ const PROXIMAL_EXTERNAL: FragmentMotion = { offset: [0, -0.04, 0], rotationDeg: 
 // The head hinges on its medial edge, so its lateral side sinks into the bone below.
 const HEAD_VALGUS_IMPACTED: FragmentMotion = { offset: [0, 0, 0], rotationDeg: [0, 0, 32], pivot: [0.15, -0.17, 0] };
 const GT_PUSHED_LATERAL: FragmentMotion = { offset: [-0.09, 0.02, -0.02], rotationDeg: [0, 0, 12], pivot: [-0.2, -0.22, 0] };
+// The shaft drives up between the two head pieces.
+const SHAFT_DRIVEN_UP: FragmentMotion = { offset: [0.03, 0.08, 0.03], rotationDeg: [0, 0, -4], pivot: [0, -0.25, 0] };
 
 export const FRACTURES: FractureType[] = [
   {
@@ -179,6 +181,29 @@ export const FRACTURES: FractureType[] = [
       lt: { offset: [0.07, -0.02, 0.1], rotationDeg: [0, 20, 0], pivot: [-0.06, -0.05, 0.19] },
       metaphysis: SHAFT_MEDIAL,
       shaft: SHAFT_MEDIAL,
+    },
+  },
+  {
+    kind: "fracture",
+    id: "11C3.2",
+    code: "11C3.2",
+    name: "Anatomical neck associated with metaphyseal fracture, with articular fracture",
+    shortName: "4-part, split head",
+    parts: "Articular or 4-part",
+    description: "A 4-part fracture where the head itself is also split. Shown in two head pieces, coded 11C3.2(x).",
+    displacement: "The lower head piece drops and turns away from the upper piece, leaving a step in the joint surface.",
+    bestViews: ["ap", "grashey"],
+    radiographicSigns: [
+      "Two curved outlines where there should be one round head",
+      "Easy to miss on X-ray. If you suspect it, say so and suggest CT",
+    ],
+    motions: {
+      head: { offset: [-0.02, 0, -0.02], rotationDeg: [0, 0, 12], pivot: [0, 0, 0] },
+      headSplit: { offset: [0.02, -0.11, 0.04], rotationDeg: [0, 0, -18], pivot: [0.1, -0.08, 0] },
+      gt: { offset: [-0.09, 0.07, -0.06], rotationDeg: [0, 0, -15], pivot: GT_PIVOT },
+      lt: { offset: [0.07, -0.02, 0.1], rotationDeg: [0, 20, 0], pivot: [-0.06, -0.05, 0.19] },
+      metaphysis: SHAFT_DRIVEN_UP,
+      shaft: SHAFT_DRIVEN_UP,
     },
   },
 ];
