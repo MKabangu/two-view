@@ -177,7 +177,6 @@ export default function RadiographStage({ view, injury, displacement, lesions }:
   const [showGrid, setShowGrid] = useState(true);
 
   const snapshot = useRef<SnapshotTarget | null>(null);
-  const selected = view.landmarks.find((l) => l.id === selectedId) ?? null;
 
   const techniqueLabel = `${view.label.toUpperCase()} · CR ${view.centralRay.tiltDeg}° · SID 100 cm`;
 
@@ -201,6 +200,8 @@ export default function RadiographStage({ view, injury, displacement, lesions }:
     [view.landmarks, lesions],
   );
   const visible = useMemo(() => landmarks.filter((l) => showPins && !hidden.has(l.id)), [landmarks, showPins, hidden]);
+  // Look only among the pins on screen, so a description closes when its pin goes away
+  const selected = visible.find((l) => l.id === selectedId) ?? null;
 
   const toggleOne = (id: string) =>
     setHidden((prev) => {

@@ -75,7 +75,7 @@ interface Props {
   injury: Injury | null;
   /** 0 = anatomic, 1 = fully displaced */
   displacement: number;
-  /** Not drawn here, but the 3D stage dents the shared bone when these change, so the X-ray must redraw */
+  /** Active associated lesions, such as the Bankart fragment */
   lesions: LesionId[];
   /** Receives the renderer/scene/camera so the parent can export a high-res PNG */
   snapshotRef: MutableRefObject<SnapshotTarget | null>;
@@ -116,7 +116,7 @@ export default function SimulatedRadiograph({ view, landmarks, selectedId, onSel
           <color attach="background" args={["#020406"]} />
           <SourceCamera view={view} />
           <Suspense fallback={null}>
-            <ShoulderRig view={view} variant="xray" injury={injury} displacement={displacement} humerusChildren={anchorGroups("humerus")}>
+            <ShoulderRig view={view} variant="xray" injury={injury} displacement={displacement} lesions={lesions} humerusChildren={anchorGroups("humerus")}>
               {anchorGroups("body")}
             </ShoulderRig>
             <StillWatcher change={change} onStill={onStill} />
