@@ -1,8 +1,11 @@
 // Proximal humerus fractures (AO/OTA 2018, segment 11) — fragment motions drive the 3D + simulated X-ray animation.
 import type { Vec3, ViewId } from "@/config/shoulder";
 
-/** Humerus pieces produced by splitting the BodyParts3D mesh along the anatomical and surgical neck planes */
-export type FragmentId = "head" | "headSplit" | "gt" | "lt" | "metaphysis" | "shaft";
+/** Humerus pieces produced by splitting the BodyParts3D mesh along the chosen cut */
+export type FragmentId = "head" | "headSplit" | "gt" | "lt" | "metaphysis" | "wedge" | "shaft";
+
+/** Where the bone is cut. "standard" follows the anatomical and surgical necks. */
+export type FractureCut = "standard" | "vertical" | "wedge";
 
 export interface FragmentMotion {
   /** Translation when fully displaced (humerus frame, 1 unit = 100 mm) */
@@ -27,6 +30,8 @@ export interface FractureType {
   displacement: string;
   bestViews: ViewId[];
   radiographicSigns: string[];
+  /** Leave out for the standard cut */
+  cut?: FractureCut;
   motions: Partial<Record<FragmentId, FragmentMotion>>;
 }
 
@@ -96,6 +101,47 @@ export const FRACTURES: FractureType[] = [
       "Shaft translated medially on AP, anteriorly on scapular Y",
     ],
     motions: { head: PROXIMAL_VARUS, gt: PROXIMAL_VARUS, lt: PROXIMAL_VARUS, metaphysis: PROXIMAL_VARUS, shaft: SHAFT_MEDIAL },
+  },
+  {
+    kind: "fracture",
+    id: "11A2.2",
+    code: "11A2.2",
+    name: "Surgical neck, wedge",
+    shortName: "Surgical neck, wedge",
+    parts: "Extra-articular, unifocal, 2-part",
+    description: "Surgical neck fracture with an extra triangle of bone broken off the medial side.",
+    displacement: "The wedge moves medially. With no bone to support that side, the head can tip into varus.",
+    bestViews: ["ap", "grashey"],
+    radiographicSigns: [
+      "Triangle of bone medial to the surgical neck",
+      "Mention the medial break in your report, because it makes the fracture less stable",
+    ],
+    cut: "wedge",
+    motions: {
+      head: { offset: [-0.06, 0, 0], rotationDeg: [0, 0, -14], pivot: SURGICAL_NECK_PIVOT },
+      wedge: { offset: [0.13, -0.05, 0.03], rotationDeg: [0, 0, -14], pivot: [-0.05, -0.33, 0] },
+      shaft: { offset: [0.02, 0.02, 0.03], rotationDeg: [0, 0, -3], pivot: SURGICAL_NECK_PIVOT },
+    },
+  },
+  {
+    kind: "fracture",
+    id: "11A3",
+    code: "11A3",
+    name: "Extra-articular vertical fracture",
+    shortName: "Vertical",
+    parts: "Extra-articular, unifocal, 2-part",
+    description: "One long, steep fracture line from beside the greater tuberosity down to the medial shaft.",
+    displacement: "The shaft and greater tuberosity slide up and outward, past the piece that carries the head.",
+    bestViews: ["ap", "ap-internal"],
+    radiographicSigns: [
+      "Steep line that leaves the greater tuberosity attached to the shaft",
+      "Long spike of medial bone below the head",
+    ],
+    cut: "vertical",
+    motions: {
+      head: { offset: [0.0, -0.05, 0.0], rotationDeg: [0, 0, -6], pivot: [0, 0, 0] },
+      shaft: { offset: [-0.05, 0.06, -0.02], rotationDeg: [0, 0, 3], pivot: SURGICAL_NECK_PIVOT },
+    },
   },
   {
     kind: "fracture",

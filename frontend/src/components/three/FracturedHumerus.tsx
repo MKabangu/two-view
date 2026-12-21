@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import type { FractureType, FragmentId, FragmentMotion } from "@/config/fractures";
+import type { FractureCut, FractureType, FragmentId, FragmentMotion } from "@/config/fractures";
 
-const FRAGMENTS: FragmentId[] = ["head", "headSplit", "gt", "lt", "metaphysis", "shaft"];
+const FRAGMENTS: FragmentId[] = ["head", "headSplit", "gt", "lt", "metaphysis", "wedge", "shaft"];
 const SURGICAL_NECK_Y = -0.25;
 const ANAT_NECK_NORMAL = new THREE.Vector3(0.707, 0.707, 0);
 const ANAT_NECK_D = -0.035;
@@ -11,8 +11,8 @@ const ANAT_NECK_D = -0.035;
 const HEAD_SPLIT_NORMAL = new THREE.Vector3(0.707, -0.707, 0);
 const HEAD_SPLIT_D = 0.02;
 
-/** Classify a point (humerus frame) into a fragment using the anatomical- and surgical-neck planes */
-function classify(p: THREE.Vector3): FragmentId {
+/** Standard cut: anatomical- and surgical-neck planes */
+function classifyStandard(p: THREE.Vector3): FragmentId {
   if (p.dot(ANAT_NECK_NORMAL) > ANAT_NECK_D && p.y > SURGICAL_NECK_Y) return p.dot(HEAD_SPLIT_NORMAL) > HEAD_SPLIT_D ? "headSplit" : "head";
   if (p.y <= SURGICAL_NECK_Y) return "shaft";
   if (p.x < -0.1) return "gt";
@@ -20,11 +20,72 @@ function classify(p: THREE.Vector3): FragmentId {
   return "metaphysis";
 }
 
+/** Vertical cut: from beside the greater tuberosity down to the medial shaft. Medial piece is "head", the rest is "shaft" */
+function classifyVertical(p: THREE.Vector3): FragmentId {
+  const wobble = 0.01 * Math.sin(28 * p.y) + 0.005 * Math.sin(75 * p.y); // so the break is not ruler-straight
+  return p.x > -0.13 - 0.14 * p.y + wobble ? "head" : "shaft";
+}
+
+/** Wedge cut: two lines that meet at the lateral cortex, with a triangle of medial bone between them */
+function classifyWedge(p: THREE.Vector3): FragmentId {
+  const fromLateral = p.x + 0.25;
+  if (p.y > -0.27 + 0.15 * fromLateral) return "head";
+  return p.y > -0.27 - 1.5 * fromLateral ? "wedge" : "shaft";
+}
+
+const CLASSIFIERS: Record<FractureCut, (p: THREE.Vector3) => FragmentId> = {
+  standard: classifyStandard,
+  vertical: classifyVertical,
+  wedge: classifyWedge,
+};
+
+/** Copy the bone, splitting the triangles a cut passes through into smaller ones.
+ * The shaft has long thin triangles, so without this its broken edges look like shards.
+ */
+function refineAlongCut(geometry: THREE.BufferGeometry, cut: FractureCut): THREE.BufferGeometry {
+  const classify = CLASSIFIERS[cut];
+  const pos: number[] = Array.from(geometry.getAttribute("position").array);
+  const nor: number[] = Array.from(geometry.getAttribute("normal").array);
+  const triangles: number[] = [];
+  const p = new THREE.Vector3();
+  const pieceAt = (i: number) => classify(p.fromArray(pos, i * 3));
+  const midpoint = (i: number, j: number) => {
+    for (let k = 0; k < 3; k++) {
+      pos.push((pos[i * 3 + k] + pos[j * 3 + k]) / 2);
+      nor.push((nor[i * 3 + k] + nor[j * 3 + k]) / 2);
+    }
+    return pos.length / 3 - 1;
+  };
+  const add = (a: number, b: number, c: number, depth: number) => {
+    if (depth === 0 || (pieceAt(a) === pieceAt(b) && pieceAt(b) === pieceAt(c))) {
+      triangles.push(a, b, c);
+      return;
+    }
+    const ab = midpoint(a, b);
+    const bc = midpoint(b, c);
+    const ca = midpoint(c, a);
+    add(a, ab, ca, depth - 1);
+    add(ab, b, bc, depth - 1);
+    add(ca, bc, c, depth - 1);
+    add(ab, bc, ca, depth - 1);
+  };
+  const index = geometry.getIndex();
+  const count = index ? index.count : pos.length / 3;
+  const at = (i: number) => (index ? index.getX(i) : i);
+  for (let i = 0; i < count; i += 3) add(at(i), at(i + 1), at(i + 2), 3);
+  const out = new THREE.BufferGeometry();
+  out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  out.setIndex(triangles);
+  return out;
+}
+
 /** Split one indexed geometry into per-fragment geometries that share the vertex buffers */
-function splitHumerus(geometry: THREE.BufferGeometry): Record<FragmentId, THREE.BufferGeometry> {
+function splitHumerus(geometry: THREE.BufferGeometry, cut: FractureCut): Record<FragmentId, THREE.BufferGeometry> {
+  const classify = CLASSIFIERS[cut];
   const pos = geometry.getAttribute("position");
   const index = geometry.getIndex();
-  const buckets: Record<FragmentId, number[]> = { head: [], headSplit: [], gt: [], lt: [], metaphysis: [], shaft: [] };
+  const buckets: Record<FragmentId, number[]> = { head: [], headSplit: [], gt: [], lt: [], metaphysis: [], wedge: [], shaft: [] };
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const c = new THREE.Vector3();
@@ -47,14 +108,19 @@ function splitHumerus(geometry: THREE.BufferGeometry): Record<FragmentId, THREE.
   return out;
 }
 
-const splitCache = new WeakMap<THREE.BufferGeometry, Record<FragmentId, THREE.BufferGeometry>>();
-function getFragments(geometry: THREE.BufferGeometry) {
-  let parts = splitCache.get(geometry);
-  if (!parts) {
-    parts = splitHumerus(geometry);
-    splitCache.set(geometry, parts);
+const splitCache = new WeakMap<THREE.BufferGeometry, Record<FractureCut, Record<FragmentId, THREE.BufferGeometry>>>();
+function getFragments(geometry: THREE.BufferGeometry, cut: FractureCut) {
+  let cuts = splitCache.get(geometry);
+  if (!cuts) {
+    // Build every cut on first load. The refined cuts are copies, and a dislocation later dents the original bone.
+    cuts = {
+      standard: splitHumerus(geometry, "standard"),
+      vertical: splitHumerus(refineAlongCut(geometry, "vertical"), "vertical"),
+      wedge: splitHumerus(refineAlongCut(geometry, "wedge"), "wedge"),
+    };
+    splitCache.set(geometry, cuts);
   }
-  return parts;
+  return cuts[cut];
 }
 
 /** The two head pieces move as one unless the fracture splits the head */
@@ -92,7 +158,8 @@ function poseFragment(g: THREE.Group, m: FragmentMotion | undefined, k: number, 
 
 /** Humerus rendered as fragments that animate between anatomic (t = 0) and displaced (t = 1) positions */
 export function FracturedHumerus({ geometry, fracture, displacement, renderMaterial, reducedMotion }: Props) {
-  const parts = useMemo(() => getFragments(geometry), [geometry]);
+  const cut = fracture?.cut ?? "standard";
+  const parts = useMemo(() => getFragments(geometry, cut), [geometry, cut]);
   const t = useRef(0);
   const groups = useRef<Partial<Record<FragmentId, THREE.Group | null>>>({});
   const euler = useMemo(() => new THREE.Euler(), []);
