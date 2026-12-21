@@ -16,8 +16,12 @@ export interface FragmentMotion {
 export interface FractureType {
   kind: "fracture";
   id: string;
+  /** AO/OTA subgroup code */
   code: string;
+  /** Label shown as the card title */
   name: string;
+  /** Shorter label for the button */
+  shortName: string;
   parts: string;
   description: string;
   displacement: string;
@@ -33,13 +37,21 @@ const SHAFT_MEDIAL: FragmentMotion = { offset: [0.13, 0.06, 0.08], rotationDeg: 
 const GT_SUPERIOR: FragmentMotion = { offset: [-0.05, 0.14, -0.07], rotationDeg: [0, 0, -15], pivot: GT_PIVOT };
 const PROXIMAL_VARUS: FragmentMotion = { offset: [-0.02, -0.05, 0], rotationDeg: [0, 0, 22], pivot: SURGICAL_NECK_PIVOT };
 const PROXIMAL_ROTATED: FragmentMotion = { offset: [0, -0.04, 0.02], rotationDeg: [0, 25, 15], pivot: SURGICAL_NECK_PIVOT };
+// Subscapularis pulls the lesser tuberosity medially, in front of the head.
+const LT_MEDIAL: FragmentMotion = { offset: [0.14, 0.01, 0.1], rotationDeg: [0, 20, 0], pivot: [-0.03, -0.07, 0.19] };
+// With the lesser tuberosity off, the cuff behind turns the head outward.
+const PROXIMAL_EXTERNAL: FragmentMotion = { offset: [0, -0.04, 0], rotationDeg: [0, -25, 0], pivot: SURGICAL_NECK_PIVOT };
+// The head hinges on its medial edge, so its lateral side sinks into the bone below.
+const HEAD_VALGUS_IMPACTED: FragmentMotion = { offset: [0, 0, 0], rotationDeg: [0, 0, 32], pivot: [0.15, -0.17, 0] };
+const GT_PUSHED_LATERAL: FragmentMotion = { offset: [-0.09, 0.02, -0.02], rotationDeg: [0, 0, 12], pivot: [-0.2, -0.22, 0] };
 
 export const FRACTURES: FractureType[] = [
   {
     kind: "fracture",
-    id: "11A1",
-    code: "11A1",
+    id: "11A1.1",
+    code: "11A1.1",
     name: "Greater tuberosity",
+    shortName: "Greater tuberosity",
     parts: "Extra-articular, unifocal, 2-part",
     description: "Isolated fracture of the greater tuberosity, often after anterior dislocation.",
     displacement: "Supraspinatus / infraspinatus pull the fragment superiorly and posteriorly under the acromion.",
@@ -52,9 +64,26 @@ export const FRACTURES: FractureType[] = [
   },
   {
     kind: "fracture",
-    id: "11A2",
-    code: "11A2",
-    name: "Surgical neck",
+    id: "11A1.2",
+    code: "11A1.2",
+    name: "Lesser tuberosity",
+    shortName: "Lesser tuberosity",
+    parts: "Extra-articular, unifocal, 2-part",
+    description: "Isolated fracture of the lesser tuberosity. It is uncommon, so check for a posterior dislocation too.",
+    displacement: "Subscapularis pulls the fragment medially, across the front of the head.",
+    bestViews: ["axillary", "ap-internal", "scapular-y"],
+    radiographicSigns: [
+      "Fragment in front of the head on the axillary view",
+      "Easy to miss on AP, where it overlaps the head",
+    ],
+    motions: { lt: LT_MEDIAL },
+  },
+  {
+    kind: "fracture",
+    id: "11A2.1",
+    code: "11A2.1",
+    name: "Surgical neck, simple",
+    shortName: "Surgical neck",
     parts: "Extra-articular, unifocal, 2-part",
     description: "Transverse fracture through the surgical neck below the tuberosities, the classic osteoporotic fracture.",
     displacement: "Pectoralis major draws the shaft medially and anteriorly; the head tilts into varus.",
@@ -67,9 +96,10 @@ export const FRACTURES: FractureType[] = [
   },
   {
     kind: "fracture",
-    id: "11B1",
-    code: "11B1",
-    name: "Surgical neck + tuberosity",
+    id: "11B1.1",
+    code: "11B1.1",
+    name: "Surgical neck with greater tuberosity",
+    shortName: "Neck + greater tuberosity",
     parts: "Extra-articular, bifocal, 3-part",
     description: "Surgical neck fracture with a separate greater tuberosity fragment.",
     displacement: "Head internally rotated by subscapularis, tuberosity pulled superiorly, shaft medially.",
@@ -82,9 +112,42 @@ export const FRACTURES: FractureType[] = [
   },
   {
     kind: "fracture",
-    id: "11C1",
-    code: "11C1",
-    name: "Anatomical neck",
+    id: "11B1.2",
+    code: "11B1.2",
+    name: "Surgical neck with lesser tuberosity",
+    shortName: "Neck + lesser tuberosity",
+    parts: "Extra-articular, bifocal, 3-part",
+    description: "Surgical neck fracture with a separate lesser tuberosity fragment.",
+    displacement: "Lesser tuberosity pulled medially, head turned outward by the cuff muscles behind it, shaft medially.",
+    bestViews: ["axillary", "ap", "scapular-y"],
+    radiographicSigns: [
+      "Surgical neck fracture on AP",
+      "Second fragment in front of the head on the axillary view",
+    ],
+    motions: { head: PROXIMAL_EXTERNAL, gt: PROXIMAL_EXTERNAL, metaphysis: PROXIMAL_EXTERNAL, lt: LT_MEDIAL, shaft: SHAFT_MEDIAL },
+  },
+  {
+    kind: "fracture",
+    id: "11C1.1",
+    code: "11C1.1",
+    name: "Anatomical neck, valgus impacted",
+    shortName: "Valgus impacted",
+    parts: "Articular or 4-part",
+    description: "The head tips into valgus and sinks into the bone below. Shown with the greater tuberosity broken off, coded 11C1.1(n).",
+    displacement: "The head hinges on its medial edge. As its lateral side sinks, it pushes the greater tuberosity outward.",
+    bestViews: ["grashey", "ap", "axillary"],
+    radiographicSigns: [
+      "Articular surface faces up instead of toward the glenoid",
+      "Greater tuberosity sits lateral to the sunken head",
+    ],
+    motions: { head: HEAD_VALGUS_IMPACTED, gt: GT_PUSHED_LATERAL },
+  },
+  {
+    kind: "fracture",
+    id: "11C1.3",
+    code: "11C1.3",
+    name: "Anatomical neck, isolated",
+    shortName: "Anatomical neck",
     parts: "Articular or 4-part",
     description: "Fracture line through the anatomical neck separating the articular head from the tuberosities.",
     displacement: "The free articular segment tilts and slides; high risk of avascular necrosis.",
@@ -97,9 +160,10 @@ export const FRACTURES: FractureType[] = [
   },
   {
     kind: "fracture",
-    id: "11C3",
-    code: "11C3",
-    name: "Anatomical neck associated with metaphyseal fracture",
+    id: "11C3.1",
+    code: "11C3.1",
+    name: "Anatomical neck associated with metaphyseal fracture, intact articular surface",
+    shortName: "4-part",
     parts: "Articular or 4-part",
     description: "Head, greater tuberosity, lesser tuberosity and shaft are all separated.",
     displacement: "Each fragment follows its muscle: GT superior, LT medial, shaft medial, head free.",

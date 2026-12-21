@@ -30,10 +30,12 @@ interface InjuryOption {
 const LOOP_MS = 2400;
 
 const OPTION_GROUPS: ReadonlyArray<{ group: string; options: InjuryOption[] }> = [
-  {
-    group: "Fractures",
-    options: [{ id: null, label: "Normal" }, ...FRACTURES.map((f) => ({ id: f.id, label: `${f.code} ${f.name}` }))],
-  },
+  { group: "No injury", options: [{ id: null, label: "Normal" }] },
+  // AO/OTA types: 11A = 2-part, 11B = 3-part, 11C = articular or 4-part
+  ...["11A", "11B", "11C"].map((type) => ({
+    group: `${type} fractures`,
+    options: FRACTURES.filter((f) => f.code.startsWith(type)).map((f) => ({ id: f.id, label: `${f.code} ${f.shortName}` })),
+  })),
   { group: "Dislocations", options: DISLOCATIONS.map((d) => ({ id: d.id, label: d.name.replace(" dislocation", "") })) },
 ];
 
