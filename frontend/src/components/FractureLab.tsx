@@ -1,12 +1,11 @@
 import { useEffect, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { Bone, Play, Pause, Split, Stethoscope } from "lucide-react";
+import { Bone, Play, Pause, Split } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { DISLOCATIONS, FRACTURES, getInjury, type DislocationType, type Injury, type LesionId } from "@/config/fractures";
 import { SHOULDER_VIEWS, type ViewId } from "@/config/shoulder";
-import { FURTHER_READING, SURGEON_NEEDS, type Reference, type SurgeonNeeds } from "@/config/surgeonNeeds";
 
 interface Props {
   fractureId: string | null;
@@ -196,85 +195,6 @@ function LesionPanel({
   );
 }
 
-function SourceLink({ source }: { source: Reference }) {
-  return (
-    <a href={source.href} target="_blank" rel="noreferrer" className="text-xs text-slate-400 underline underline-offset-2 hover:text-slate-200">
-      {source.label}
-    </a>
-  );
-}
-
-/** The decision and two or three key bullets. Details stay closed under "More". */
-function SurgeonPanel({ needs, activeViewId, onViewChange }: { needs: SurgeonNeeds; activeViewId: ViewId; onViewChange: (id: ViewId) => void }) {
-  return (
-    <section
-      data-testid="surgeon-panel"
-      aria-labelledby="surgeon-panel-title"
-      className="mt-4 rounded-(--radius-panel) border border-cyan-500/30 bg-slate-950/60 px-4 py-3 text-sm leading-relaxed text-slate-300"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="surgeon-panel-title" className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#38BDF8]">
-          <Stethoscope className="size-3.5" aria-hidden /> What the surgeon needs
-        </h3>
-        <span className="rounded-full border border-amber-500/40 px-2 text-[11px] text-amber-300">Draft</span>
-      </div>
-      <p data-testid="surgeon-decision" className="mt-1.5 font-semibold text-slate-100">{needs.decision}</p>
-      <ul className="mt-1 list-disc space-y-0.5 pl-4 marker:text-[#38BDF8]" data-testid="surgeon-key-points">
-        {needs.keyPoints.map((point) => (
-          <li key={point}>{point}</li>
-        ))}
-      </ul>
-
-      <details className="mt-1.5" data-testid="surgeon-more">
-        <summary className="w-fit cursor-pointer text-xs text-slate-400 hover:text-slate-200">More</summary>
-        <p className="mt-2">
-          {needs.context} {needs.contextSource && <SourceLink source={needs.contextSource} />}
-        </p>
-
-        <ol className="mt-3 space-y-3" data-testid="surgeon-findings">
-          {needs.findings.map((f, i) => (
-            <li key={f.name}>
-              {f.stage && f.stage !== needs.findings[i - 1]?.stage && (
-                <p className="mb-2 border-t border-slate-800 pt-3 font-mono text-[10px] uppercase tracking-wider text-slate-400">{f.stage}</p>
-              )}
-              <p>
-                <span className="font-semibold text-slate-100">
-                  {i + 1}. {f.name.endsWith("?") ? f.name : `${f.name}.`}
-                </span>{" "}
-                {f.why} {f.source && <SourceLink source={f.source} />}
-              </p>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {f.bestViews.map((id) => (
-                  <ViewJumpButton key={id} viewId={id} active={id === activeViewId} onClick={onViewChange} testId={`surgeon-view-${i + 1}-${id}`}>
-                    See on {VIEW_LABEL[id]}
-                  </ViewJumpButton>
-                ))}
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        <div className="mt-3 space-y-2 border-t border-slate-800 pt-3">
-          <p>
-            <span className="font-semibold text-slate-100">If you can't tell, say so.</span> For example: "{needs.cannotTell}"
-          </p>
-          <p>
-            <span className="font-semibold text-slate-100">Suggest CT when:</span> {needs.suggestCt}
-          </p>
-        </div>
-        <div className="mt-3 space-y-1 border-t border-slate-800 pt-3 text-xs text-slate-400">
-          <p>
-            <span className="font-semibold text-amber-300">Faculty to confirm:</span> {needs.facultyCheck.join("; ")}.
-          </p>
-          <p>
-            Numbers are guides, not rules. Read more: <SourceLink source={FURTHER_READING} />
-          </p>
-        </div>
-      </details>
-    </section>
-  );
-}
-
 function InjuryDetail({ injury, activeViewId, onViewChange }: { injury: Injury; activeViewId: ViewId; onViewChange: (id: ViewId) => void }) {
   return (
     <motion.div
@@ -331,7 +251,6 @@ export default function FractureLab({
   onViewChange,
 }: Props) {
   const injury = getInjury(fractureId);
-  const needs = injury ? SURGEON_NEEDS[injury.id] : undefined;
   useDisplacementLoop(looping && injury !== null, displaced, onDisplacedChange);
 
   const select = (id: string | null) => {
@@ -389,8 +308,6 @@ export default function FractureLab({
           onDisplacedChange(true);
         }}
       />
-
-      {needs && <SurgeonPanel key={fractureId} needs={needs} activeViewId={activeViewId} onViewChange={onViewChange} />}
 
       {injury?.kind === "dislocation" && (
         <LesionPanel

@@ -28,7 +28,6 @@ To check the finished version of the site, run `npm run build`, then
 |---|---|
 | `frontend/src/config/shoulder.ts` | Text and angles for each X-ray view |
 | `frontend/src/config/fractures.ts` | Fractures, dislocations and their teaching points |
-| `frontend/src/config/surgeonNeeds.ts` | "What the surgeon needs" text, sources and points for faculty to confirm |
 | `frontend/src/components/` | The parts of the screen |
 | `frontend/public/models/` | The 3D shoulder model |
 | `frontend/vite.config.ts` | Build settings, including the site address |
