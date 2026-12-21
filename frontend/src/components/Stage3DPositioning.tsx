@@ -51,7 +51,14 @@ const GRID_POS: Vec3 = [0, -5.4, 0];
 const GRID_ARGS: [number, number] = [20, 20];
 const BG_ARGS: [string] = ["#070B0E"];
 const DPR: [number, number] = [1, 1.5];
-const ORBIT_ORIGIN = new THREE.Vector3(0.3, -0.3, 1.8);
+/**
+ * The viewer's fixed standpoint, shared by every X-ray view. Changing views moves the
+ * patient, tube and detector, never this camera. Only the user (drag, scroll) moves it.
+ */
+const VIEWER_TARGET: Vec3 = [-0.1, -0.3, 1.6];
+const VIEWER_DIRECTION = new THREE.Vector3(0.68, 0.16, 0.72).normalize();
+const VIEWER_DISTANCE = 11.8;
+const VIEWER_CAMERA = { fov: 42 };
 
 function XrayBeam({ view }: { view: ShoulderView }) {
   const target = useMemo(() => new THREE.Vector3(...view.crTarget), [view]);
@@ -119,40 +126,79 @@ interface ControlsLike {
 /** Distance from the CR target to the beam's-eye camera (just in front of the collimator) */
 const BEV_DISTANCE = 4.6;
 
-/** Camera goal + orbit target for the current view (preset orbit pose, or on the beam axis) */
-function cameraGoal(view: ShoulderView, beamsEye: boolean): [THREE.Vector3, THREE.Vector3] {
-  if (!beamsEye) return [new THREE.Vector3(...view.cameraPosition), ORBIT_ORIGIN];
-  const target = new THREE.Vector3(...view.crTarget);
-  const offset = new THREE.Vector3(...beamDirection(view)).normalize().multiplyScalar(BEV_DISTANCE);
-  return [target.clone().add(offset), target];
+interface CameraPose {
+  position: THREE.Vector3;
+  target: THREE.Vector3;
 }
 
+/** The fixed standpoint. Steps back on narrow screens so the X-ray tube still fits. */
+function viewerPose(aspect: number): CameraPose {
+  const target = new THREE.Vector3(...VIEWER_TARGET);
+  const distance = VIEWER_DISTANCE / Math.min(1, aspect);
+  return { target, position: target.clone().addScaledVector(VIEWER_DIRECTION, distance) };
+}
+
+/** Looking along the central ray from the tube (only used while Beam's-Eye is on) */
+function beamsEyePose(view: ShoulderView): CameraPose {
+  const target = new THREE.Vector3(...view.crTarget);
+  const direction = new THREE.Vector3(...beamDirection(view)).normalize();
+  return { target, position: target.clone().addScaledVector(direction, BEV_DISTANCE) };
+}
+
+/** Moves the camera only for Beam's-Eye and Reset. Changing the X-ray view leaves it alone. */
 function CameraRig({
   view,
   resetToken,
   beamsEye,
-  animating,
+  goal,
 }: {
   view: ShoulderView;
   resetToken: number;
   beamsEye: boolean;
-  animating: MutableRefObject<boolean>;
+  /** Where the camera is gliding to, or null when it is at rest */
+  goal: MutableRefObject<CameraPose | null>;
 }) {
-  const camera = useThree((s) => s.camera);
-  const controls = useThree((s) => s.controls) as unknown as ControlsLike | null;
-  const [goal, origin] = useMemo(() => cameraGoal(view, beamsEye), [view, beamsEye]);
+  const get = useThree((s) => s.get);
+  const beforeBeamsEye = useRef<CameraPose | null>(null);
 
+  // Entering Beam's-Eye remembers the user's own standpoint; leaving it goes back there
   useEffect(() => {
-    animating.current = true;
-  }, [view, resetToken, beamsEye, animating]);
+    if (beamsEye) {
+      const { camera, controls } = get();
+      const target = (controls as unknown as ControlsLike | null)?.target ?? new THREE.Vector3(...VIEWER_TARGET);
+      beforeBeamsEye.current ??= { position: camera.position.clone(), target: target.clone() };
+    } else if (beforeBeamsEye.current) {
+      goal.current = beforeBeamsEye.current;
+      beforeBeamsEye.current = null;
+    }
+  }, [beamsEye, get, goal]);
 
-  useFrame((_, dt) => {
-    if (!animating.current) return;
+  // While Beam's-Eye is on, the camera rides with the tube
+  useEffect(() => {
+    if (beamsEye) goal.current = beamsEyePose(view);
+  }, [beamsEye, view, goal]);
+
+  // First load jumps straight to the fixed standpoint; the Reset button glides back to it
+  useEffect(() => {
+    const { camera, size } = get();
+    const pose = viewerPose(size.width / size.height);
+    if (resetToken === 0) {
+      camera.position.copy(pose.position);
+      camera.lookAt(pose.target);
+    } else {
+      goal.current = pose;
+    }
+  }, [resetToken, get, goal]);
+
+  useFrame(({ camera, controls: c }, dt) => {
+    const g = goal.current;
+    if (!g) return;
+    const controls = c as unknown as ControlsLike | null;
     const t = REDUCED ? 1 : 1 - Math.exp(-LAMBDA * dt);
-    camera.position.lerp(goal, t);
-    controls?.target.lerp(origin, t);
+    camera.position.lerp(g.position, t);
+    controls?.target.lerp(g.target, t);
     controls?.update();
-    if (camera.position.distanceTo(goal) < 0.01) animating.current = false;
+    if (camera.position.distanceTo(g.position) < 0.01) goal.current = null;
   });
   return null;
 }
@@ -168,12 +214,11 @@ interface SceneProps {
 }
 
 function StageScene({ view, injury, displacement, lesions, beamsEye, resetToken, snapshotRef }: SceneProps) {
-  const animating = useRef(true);
-  const camera = useMemo(() => ({ position: view.cameraPosition, fov: 42 }), [view.cameraPosition]);
+  const cameraGoal = useRef<CameraPose | null>(null);
   return (
     <div className="absolute inset-0" data-testid="stage-3d-canvas">
       <Canvas
-        camera={camera}
+        camera={VIEWER_CAMERA}
         dpr={DPR}
         onCreated={({ gl, scene, camera: cam }) => {
           snapshotRef.current = { gl, scene, camera: cam };
@@ -190,16 +235,17 @@ function StageScene({ view, injury, displacement, lesions, beamsEye, resetToken,
         <Grid position={GRID_POS} args={GRID_ARGS} cellColor="#0F172A" sectionColor="#164E63" fadeDistance={22} infiniteGrid />
         <OrbitControls
           makeDefault
+          target={VIEWER_TARGET}
           enablePan={false}
           enableRotate={!beamsEye}
           enableZoom={!beamsEye}
           minDistance={4}
-          maxDistance={16}
+          maxDistance={30}
           onStart={() => {
-            animating.current = false;
+            cameraGoal.current = null;
           }}
         />
-        <CameraRig view={view} resetToken={resetToken} beamsEye={beamsEye} animating={animating} />
+        <CameraRig view={view} resetToken={resetToken} beamsEye={beamsEye} goal={cameraGoal} />
       </Canvas>
     </div>
   );
@@ -266,7 +312,7 @@ function StageHud({
           onClick={onReset}
           className="border-slate-700 bg-slate-950/80 backdrop-blur-md transition-transform hover:bg-[#1E293B] active:scale-[0.98]"
         >
-          <RotateCcw className="size-3.5" /> Reset to View
+          <RotateCcw className="size-3.5" /> Reset View
         </Button>
         <Button
           data-testid="copy-3d-png-btn"

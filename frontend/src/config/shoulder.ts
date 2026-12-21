@@ -43,8 +43,6 @@ export interface ShoulderView {
   imageUp?: Vec3;
   /** Mirror the simulated image (PA projections are displayed as if facing the patient) */
   imageMirror?: boolean;
-  /** Camera preset used by "Reset to View" */
-  cameraPosition: Vec3;
   patientSetup: string[];
   primaryPurpose: string;
   indications: string[];
@@ -68,7 +66,6 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       entryPoint: "1 in (2.5 cm) inferior to the coracoid process",
     },
     crTarget: [0.15, -0.1, 0],
-    cameraPosition: [6.8, 2.5, 8],
     patientSetup: [
       "Erect or supine, back against the image receptor (IR)",
       "Shoulders level, body in true AP, no torso rotation",
@@ -115,7 +112,6 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       entryPoint: "1 in (2.5 cm) inferior to the coracoid process",
     },
     crTarget: [0.15, -0.1, 0],
-    cameraPosition: [6.8, 2.5, 8],
     patientSetup: [
       "Erect or supine, posterior shoulder against the IR, no torso rotation",
       "Slightly abduct the arm and supinate the hand (palm forward)",
@@ -160,7 +156,6 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       entryPoint: "1 in (2.5 cm) inferior to the coracoid process",
     },
     crTarget: [0.15, -0.1, 0],
-    cameraPosition: [6.8, 2.5, 8],
     patientSetup: [
       "Erect or supine, posterior shoulder against the IR, no torso rotation",
       "Flex the elbow and rest the back of the hand on the hip",
@@ -207,7 +202,6 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       entryPoint: "Glenohumeral joint, ~2 in (5 cm) medial and inferior to the superolateral shoulder border",
     },
     crTarget: [0, 0, 0],
-    cameraPosition: [7.6, 2.3, 7.2],
     patientSetup: [
       "Erect or supine, rotate torso 35–45° toward the affected side (posterior oblique)",
       "Scapula parallel to the IR, so the glenoid is now in profile",
@@ -256,7 +250,6 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       entryPoint: "Scapulohumeral joint, ~2 in (5 cm) below the top of the shoulder",
     },
     crTarget: [0.1, 0, 0],
-    cameraPosition: [8, 2.5, 6],
     patientSetup: [
       "Erect PA oblique: anterior surface of the affected shoulder against the IR",
       "Rotate the body 45–60° (RAO for the right shoulder) until the scapula is perpendicular to the IR",
@@ -305,7 +298,6 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     beamDirection: [-0.5, -0.866, 0],
     detectorNormal: [-0.5, -0.866, 0],
     imageUp: [0, 0, 1],
-    cameraPosition: [5, -1.5, 9],
     patientSetup: [
       "Supine with the shoulder raised ~2 in (5 cm) on a support (shown upright in the 3D stage for comparison)",
       "Abduct the arm as close to 90° as safely tolerated, in external rotation (palm up)",
@@ -357,7 +349,6 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     beamDirection: [-0.416, -0.807, -0.416],
     detectorNormal: [0, -1, 0],
     imageUp: [0, 0, 1],
-    cameraPosition: [6, -2.2, -6],
     patientSetup: [
       "Prone with the affected shoulder raised ~3 in (7.5 cm) on a pad (shown upright in the 3D stage for comparison)",
       "Abduct the arm 90° and let the forearm hang over the table edge, elbow flexed",
@@ -403,7 +394,6 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
       entryPoint: "Acromioclavicular joint",
     },
     crTarget: [0.18, 0.37, -0.04],
-    cameraPosition: [7.1, -0.7, 8.1],
     patientSetup: [
       "Erect AP, back against the IR, no torso rotation",
       "Arms relaxed at the sides in neutral rotation",
