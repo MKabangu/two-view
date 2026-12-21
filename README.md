@@ -16,6 +16,9 @@ You need [Node.js](https://nodejs.org). Open a terminal in the `frontend` folder
 3. Open the address it prints: http://localhost:3000/shoulder-view-trainer/
 4. Press `Ctrl+C` in the terminal to stop it.
 
+If PowerShell says running scripts is disabled, type `npm.cmd` instead of `npm`
+and `npx.cmd` instead of `npx`.
+
 To check the finished version of the site, run `npm run build`, then
 `npm run preview`.
 
