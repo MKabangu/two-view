@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Edges, Grid, Line, OrbitControls } from "@react-three/drei";
 import { ShoulderRig } from "@/components/three/ShoulderRig";
@@ -118,6 +118,54 @@ function Detector({ view }: { view: ShoulderView }) {
   );
 }
 
+const DEG = THREE.MathUtils.DEG2RAD;
+/** How the whole setup is turned in the room. Order YXZ: lie down first, then swing around the vertical. */
+const ROOM_ROTATION = {
+  upright: new THREE.Quaternion(),
+  // On the back, head away from the viewer, turned a little so the tube stays in frame
+  supine: new THREE.Quaternion().setFromEuler(new THREE.Euler(-90 * DEG, 25 * DEG, 0, "YXZ")),
+  // Face down, turned so the right shoulder faces the viewer
+  prone: new THREE.Quaternion().setFromEuler(new THREE.Euler(90 * DEG, 125 * DEG, 0, "YXZ")),
+};
+const roomRotation = (view: ShoulderView): THREE.Quaternion => ROOM_ROTATION[view.recumbent ?? "upright"];
+
+/** The table sits lower than a standing shoulder, which also keeps the tube clear of the readouts */
+const TABLE_DROP = -1.3;
+const roomHeight = (view: ShoulderView): number => (view.recumbent ? TABLE_DROP : 0);
+
+const TABLE_ARGS: Vec3 = [3.4, 7.2, 0.12];
+/** Table top in the patient's own frame: behind the back when supine, in front of the chest when prone */
+const TABLE_POS: Record<"supine" | "prone", Vec3> = { supine: [1.63, -1.1, -0.68], prone: [1.63, -1.1, 0.92] };
+
+function ExamTable({ position }: { position: Vec3 }) {
+  return (
+    <mesh position={position}>
+      <boxGeometry args={TABLE_ARGS} />
+      <meshStandardMaterial color="#334155" transparent opacity={0.35} depthWrite={false} />
+      <Edges color="#475569" />
+    </mesh>
+  );
+}
+
+/**
+ * Turns the patient, tube and detector together, so lying the patient down never changes
+ * the angles between them. The simulated X-ray does not use this.
+ */
+function Room({ view, children }: { view: ShoulderView; children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null!);
+  useFrame((_, dt) => {
+    const room = ref.current;
+    room.quaternion.slerp(roomRotation(view), REDUCED ? 1 : 1 - Math.exp(-LAMBDA * dt));
+    room.position.y = damp(room.position.y, roomHeight(view), dt);
+  });
+  return (
+    <group ref={ref}>
+      {children}
+      {view.recumbent && <ExamTable position={TABLE_POS[view.recumbent]} />}
+    </group>
+  );
+}
+
 interface ControlsLike {
   target: THREE.Vector3;
   update: () => void;
@@ -140,8 +188,10 @@ function viewerPose(aspect: number): CameraPose {
 
 /** Looking along the central ray from the tube (only used while Beam's-Eye is on) */
 function beamsEyePose(view: ShoulderView): CameraPose {
-  const target = new THREE.Vector3(...view.crTarget);
-  const direction = new THREE.Vector3(...beamDirection(view)).normalize();
+  const room = roomRotation(view);
+  const target = new THREE.Vector3(...view.crTarget).applyQuaternion(room);
+  target.y += roomHeight(view);
+  const direction = new THREE.Vector3(...beamDirection(view)).normalize().applyQuaternion(room);
   return { target, position: target.clone().addScaledVector(direction, BEV_DISTANCE) };
 }
 
@@ -227,11 +277,13 @@ function StageScene({ view, injury, displacement, lesions, beamsEye, resetToken,
         <color attach="background" args={BG_ARGS} />
         <ambientLight intensity={0.8} color="#B0C4DE" />
         <directionalLight intensity={1.5} position={KEY_LIGHT_POS} />
-        <Suspense fallback={null}>
-          <ShoulderRig view={view} injury={injury} displacement={displacement} lesions={lesions} />
-        </Suspense>
-        <XrayBeam view={view} />
-        <Detector view={view} />
+        <Room view={view}>
+          <Suspense fallback={null}>
+            <ShoulderRig view={view} injury={injury} displacement={displacement} lesions={lesions} />
+          </Suspense>
+          <XrayBeam view={view} />
+          <Detector view={view} />
+        </Room>
         <Grid position={GRID_POS} args={GRID_ARGS} cellColor="#0F172A" sectionColor="#164E63" fadeDistance={22} infiniteGrid />
         <OrbitControls
           makeDefault

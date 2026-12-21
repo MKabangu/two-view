@@ -24,6 +24,8 @@ export interface ShoulderView {
   id: ViewId;
   label: string;
   subtitle: string;
+  /** Set when the patient lies down, so the 3D stage shows it. Upright when omitted. */
+  recumbent?: "supine" | "prone";
   /** Patient body rotation about the vertical axis, degrees (positive = affected side toward the IR) */
   torsoRotationDeg: number;
   /** Human-readable obliquity shown in the HUD, e.g. "40° RPO" (defaults to the degrees) */
@@ -283,6 +285,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
   },
   {
     id: "axillary",
+    recumbent: "supine",
     label: "Axillary",
     subtitle: "Lawrence inferosuperior",
     torsoRotationDeg: 0,
@@ -299,7 +302,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     detectorNormal: [-0.5, -0.866, 0],
     imageUp: [0, 0, 1],
     patientSetup: [
-      "Supine with the shoulder raised ~2 in (5 cm) on a support (shown upright in the 3D stage for comparison)",
+      "Supine with the shoulder raised ~2 in (5 cm) on a support",
       "Abduct the arm as close to 90° as safely tolerated, in external rotation (palm up)",
       "IR vertical against the superior shoulder, pressed toward the neck",
       "Tube at the hip level; horizontal beam angled 25–30° medially",
@@ -334,6 +337,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
   },
   {
     id: "west-point",
+    recumbent: "prone",
     label: "West Point",
     subtitle: "Prone inferosuperior axial",
     torsoRotationDeg: 0,
@@ -350,7 +354,7 @@ export const SHOULDER_VIEWS: ShoulderView[] = [
     detectorNormal: [0, -1, 0],
     imageUp: [0, 0, 1],
     patientSetup: [
-      "Prone with the affected shoulder raised ~3 in (7.5 cm) on a pad (shown upright in the 3D stage for comparison)",
+      "Prone with the affected shoulder raised ~3 in (7.5 cm) on a pad",
       "Abduct the arm 90° and let the forearm hang over the table edge, elbow flexed",
       "Turn the head away; IR vertical against the superior shoulder",
       "CR 25° anterior from horizontal and 25° medial, centred to the axilla",

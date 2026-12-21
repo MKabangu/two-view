@@ -29,7 +29,10 @@ LEFT column (sticky) is the simulated radiograph (`radiograph-stage`, schematic 
 UI: `lesion-panel`, `lesion-checkbox-<id>`, `lesion-view-<id>-<viewId>`. Landmarks with `injuryOnly: <LesionId>` (hill-sachs on AP Internal + Axillary; bankart on Axillary + Grashey; reverse-hill-sachs on Axillary + AP Neutral "trough line") show as pins/chips.
 
 ## West Point view
-`west-point`: prone (shown upright), arm 90° abducted neutral, beamDirection (-0.416,-0.807,-0.416) = CR 25° anterior + 25° medial, IR superior (normal (0,-1,0)), imageUp anterior. Landmarks include `anterior-glenoid-rim` and injury-only `bankart` / `hill-sachs`; it is the first best view for the Bankart lesion.
+`west-point`: prone, arm 90° abducted neutral, beamDirection (-0.416,-0.807,-0.416) = CR 25° anterior + 25° medial, IR superior (normal (0,-1,0)), imageUp anterior. Landmarks include `anterior-glenoid-rim` and injury-only `bankart` / `hill-sachs`; it is the first best view for the Bankart lesion.
 
 ## Copy PNG (both stages)
 `src/lib/snapshot.ts`: `renderSnapshot` re-renders the R3F scene at ~3000 px long edge (pixel ratio bumped, read in the same task — no preserveDrawingBuffer), composites onto a 2D canvas (mirror + CSS-equivalent filter + optional decorations), restores the live view. `copyPngToClipboard` writes via `ClipboardItem` (promise passed directly for Safari), falls back to downloading the file; sonner toasts (Toaster mounted in Trainer). Buttons: `copy-xray-png-btn` (clean X-ray: vignette, R marker, technique label + "Simulated — for educational use only"; no pins/grid) and `copy-3d-png-btn` (3D scene without HUD). Canvases hand `{gl, scene, camera}` up via `onCreated` → `snapshotRef`.
+
+## Lying down (3D stage only)
+`ShoulderView.recumbent` (`supine` for Axillary, `prone` for West Point) makes `Room` in Stage3DPositioning.tsx turn the patient, tube and detector together onto a table. View geometry in `config/shoulder.ts` stays in the upright patient frame, so the simulated X-ray is unaffected.
