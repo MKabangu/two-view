@@ -10,3 +10,8 @@ __pycache__/
 # Medical images: do not add patient data to this project
 *.dcm
 *.dicom
+
+# Local computer and editor files
+.DS_Store
+Thumbs.db
+.claude/

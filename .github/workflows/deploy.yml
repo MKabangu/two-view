@@ -1,0 +1,47 @@
+# Builds the app and publishes it to GitHub Pages each time main is pushed.
+# In the repository, Settings > Pages > Source must be set to "GitHub Actions".
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Adds a "Run workflow" button on the Actions tab
+  workflow_dispatch:
+
+# Only what is needed to read the code and publish the site
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Publish one version at a time
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install packages
+        run: npx --yes yarn@1.22.22 install --frozen-lockfile
+      - name: Check the code
+        run: npm run lint
+      - name: Build the site
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5
