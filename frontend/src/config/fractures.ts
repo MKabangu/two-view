@@ -35,7 +35,8 @@ const GT_PIVOT: Vec3 = [-0.25, 0, 0];
 
 const SHAFT_MEDIAL: FragmentMotion = { offset: [0.13, 0.06, 0.08], rotationDeg: [0, 0, -6], pivot: [0, -0.25, 0] };
 const GT_SUPERIOR: FragmentMotion = { offset: [-0.05, 0.14, -0.07], rotationDeg: [0, 0, -15], pivot: GT_PIVOT };
-const PROXIMAL_VARUS: FragmentMotion = { offset: [-0.02, -0.05, 0], rotationDeg: [0, 0, 22], pivot: SURGICAL_NECK_PIVOT };
+// Negative z tips the head medially and down (varus). The offset keeps it seated in the joint.
+const PROXIMAL_VARUS: FragmentMotion = { offset: [-0.09, 0, 0], rotationDeg: [0, 0, -22], pivot: SURGICAL_NECK_PIVOT };
 const PROXIMAL_ROTATED: FragmentMotion = { offset: [0, -0.04, 0.02], rotationDeg: [0, 25, 15], pivot: SURGICAL_NECK_PIVOT };
 // Subscapularis pulls the lesser tuberosity medially, in front of the head.
 const LT_MEDIAL: FragmentMotion = { offset: [0.14, 0.01, 0.1], rotationDeg: [0, 20, 0], pivot: [-0.03, -0.07, 0.19] };
